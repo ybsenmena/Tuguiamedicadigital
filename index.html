@@ -318,7 +318,7 @@
             <div id="custom-specialty-wrapper" class="custom-specialty-box">
               <label for="doc-custom-specialty">Nueva especialidad (no está en la lista) *</label>
               <input type="text" id="doc-custom-specialty" placeholder="Ej: Medicina del Deporte, Geriatría...">
-              <div class="custom-specialty-hint">Solo úsala si la especialidad no figura en el desplegable; se sumará a la búsqueda.</div>
+              <div class="custom-specialty-hint">Solo úsala si la especialidad no figura en el desplegable; se guardará en la hoja Especialidades.</div>
             </div>
           </div>
           <div class="form-group">
@@ -459,6 +459,7 @@
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcsHHw64ZiFn9yEd6ltILWj__-pRwkO5kTFqK1flepas3MydpsNRVn3rzhKFKUZHhE4A/exec";
     const OTHER_SPECIALTY_VALUE = "__OTHER_SPECIALTY__";
+    const CAROUSEL_INTERVAL_MS = 2500;
 
     const DEFAULT_SPECIALTIES = [
       "Alergología", "Anestesiología", "Cardiología", "Cirugía General", "Cirugía Plástica",
@@ -470,7 +471,44 @@
       "Radiología / Imágenes", "Traumatología y Ortopedia", "Urología"
     ];
 
+    let doctors = JSON.parse(localStorage.getItem('app_med_doctors')) || [];
     let customSpecialties = JSON.parse(localStorage.getItem('app_med_custom_specialties')) || [];
+    let APP_PASSKEY = localStorage.getItem('app_med_passkey') || "123456789*";
+    let activeCarouselIndexes = {};
+    let carouselTimers = {};
+
+    function clearAllCarouselTimers() {
+      Object.keys(carouselTimers).forEach(docId => {
+        clearInterval(carouselTimers[docId]);
+        delete carouselTimers[docId];
+      });
+    }
+
+    function updateCarouselSlide(docId, banners, step) {
+      if (!banners || banners.length < 2) return;
+      const imgEl = document.getElementById(`banner-${docId}`);
+      if (!imgEl) {
+        clearInterval(carouselTimers[docId]);
+        delete carouselTimers[docId];
+        return;
+      }
+      const currentIdx = activeCarouselIndexes[docId] || 0;
+      const nextIdx = (currentIdx + step + banners.length) % banners.length;
+      activeCarouselIndexes[docId] = nextIdx;
+      imgEl.src = banners[nextIdx];
+    }
+
+    function startCarouselAutoplay(docId, banners) {
+      if (carouselTimers[docId]) {
+        clearInterval(carouselTimers[docId]);
+        delete carouselTimers[docId];
+      }
+      if (!banners || banners.length < 2) return;
+
+      carouselTimers[docId] = setInterval(() => {
+        updateCarouselSlide(docId, banners, 1);
+      }, CAROUSEL_INTERVAL_MS);
+    }
 
     function normalizeText(str) {
       return String(str || "")
@@ -480,20 +518,31 @@
         .trim();
     }
 
-    function getAllSpecialties() {
+    function mergeSpecialties(incomingList = []) {
       const merged = [...DEFAULT_SPECIALTIES];
       const seen = new Set(merged.map(s => normalizeText(s)));
+      const newCustoms = [];
 
-      [...customSpecialties, ...doctors.map(d => d.specialty)].forEach(sp => {
+      const sources = [...customSpecialties, ...incomingList, ...doctors.map(d => d.specialty)];
+      sources.forEach(sp => {
         const clean = String(sp || "").trim();
         const key = normalizeText(clean);
         if (clean && !seen.has(key)) {
           seen.add(key);
           merged.push(clean);
+          if (!DEFAULT_SPECIALTIES.some(def => normalizeText(def) === key)) {
+            newCustoms.push(clean);
+          }
         }
       });
 
+      customSpecialties = newCustoms.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+      localStorage.setItem('app_med_custom_specialties', JSON.stringify(customSpecialties));
       return merged.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    }
+
+    function getAllSpecialties() {
+      return mergeSpecialties([]);
     }
 
     function findExistingSpecialty(inputName) {
@@ -664,10 +713,6 @@
       "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&auto=format&fit=crop&q=80"
     ];
 
-    let doctors = JSON.parse(localStorage.getItem('app_med_doctors')) || [];
-    let APP_PASSKEY = localStorage.getItem('app_med_passkey') || "123456789*";
-    let activeCarouselIndexes = {};
-
     function init() {
       registerGlobalVisit();
       populateSpecialties();
@@ -680,9 +725,13 @@
       statusEl.innerHTML = "⏳ Sincronizando con Google Sheets...";
       try {
         const response = await fetch(GOOGLE_SCRIPT_URL);
-        const data = await response.json();
-        if (Array.isArray(data) && data.length > 0) {
-          doctors = data.map(item => ({
+        const payload = await response.json();
+
+        const rawDoctors = Array.isArray(payload) ? payload : (Array.isArray(payload.doctors) ? payload.doctors : []);
+        const sheetSpecialties = (!Array.isArray(payload) && Array.isArray(payload.specialties)) ? payload.specialties : [];
+
+        if (rawDoctors.length > 0) {
+          doctors = rawDoctors.map(item => ({
             id: String(item.id || Date.now()),
             name: item.name || "",
             specialty: item.specialty || "",
@@ -701,13 +750,14 @@
             history: item.history ? (typeof item.history === 'string' ? JSON.parse(item.history) : item.history) : []
           }));
           localStorage.setItem('app_med_doctors', JSON.stringify(doctors));
-          populateSpecialties();
-          statusEl.innerHTML = "🟢 Conectado con Google Sheets";
-        } else {
-          statusEl.innerHTML = "🟢 Conectado (Hoja Lista)";
         }
+
+        mergeSpecialties(sheetSpecialties);
+        populateSpecialties();
+        statusEl.innerHTML = "🟢 Conectado con Google Sheets";
       } catch (err) {
         console.warn("Error al cargar de Google Sheets, usando respaldo local:", err);
+        populateSpecialties();
         statusEl.innerHTML = "🟠 Modo Desconectado (Guardado Local)";
       }
       renderDoctors();
@@ -721,7 +771,10 @@
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(doctors)
+          body: JSON.stringify({
+            doctors: doctors,
+            specialties: customSpecialties
+          })
         });
         statusEl.innerHTML = "🟢 Conectado con Google Sheets";
       } catch (err) {
@@ -850,6 +903,7 @@
     }
 
     function renderDoctors() {
+      clearAllCarouselTimers();
       const container = document.getElementById('doctors-container');
       const search = document.getElementById('search-input').value.toLowerCase();
       const filterSp = document.getElementById('filter-specialty').value;
@@ -877,10 +931,12 @@
         const avgRating = getAverageRating(doc.reviews);
         const starsText = doc.reviews && doc.reviews.length ? `⭐ ${avgRating} (${doc.reviews.length})` : 'Sin valoraciones';
         const photoUrl = doc.photo && doc.photo.trim() !== "" ? doc.photo : DEFAULT_AVATAR;
-        const banners = (doc.banners && doc.banners.length > 0) ? doc.banners : DEFAULT_BANNERS;
+        const banners = (doc.banners && doc.banners.length > 0) ? doc.banners : [];
+        const hasMultipleBanners = banners.length >= 2;
 
         if (!(doc.id in activeCarouselIndexes)) activeCarouselIndexes[doc.id] = 0;
-        const currentBannerIdx = activeCarouselIndexes[doc.id] % banners.length;
+        const currentBannerIdx = banners.length > 0 ? (activeCarouselIndexes[doc.id] % banners.length) : 0;
+        activeCarouselIndexes[doc.id] = currentBannerIdx;
 
         const card = document.createElement('div');
         card.className = 'card';
@@ -907,15 +963,17 @@
               ${doc.notes ? `<strong>📝 Nota:</strong> ${doc.notes}` : ''}
             </div>
 
-            <div class="promo-carousel-container">
-              <div class="promo-carousel-box">
-                <img src="${banners[currentBannerIdx]}" id="banner-${doc.id}" alt="Imagen Promocional">
-                ${banners.length > 1 ? `
-                  <button type="button" class="carousel-btn prev" onclick="prevBanner('${doc.id}')">&lt;</button>
-                  <button type="button" class="carousel-btn next" onclick="nextBanner('${doc.id}')">&gt;</button>
-                ` : ''}
+            ${banners.length > 0 ? `
+              <div class="promo-carousel-container">
+                <div class="promo-carousel-box">
+                  <img src="${banners[currentBannerIdx]}" id="banner-${doc.id}" alt="Imagen Promocional">
+                  ${hasMultipleBanners ? `
+                    <button type="button" class="carousel-btn prev" onclick="prevBanner('${doc.id}')">&lt;</button>
+                    <button type="button" class="carousel-btn next" onclick="nextBanner('${doc.id}')">&gt;</button>
+                  ` : ''}
+                </div>
               </div>
-            </div>
+            ` : ''}
           </div>
 
           <div>
@@ -929,21 +987,27 @@
           </div>
         `;
         container.appendChild(card);
+
+        if (hasMultipleBanners) {
+          startCarouselAutoplay(doc.id, banners);
+        }
       });
     }
 
     function prevBanner(docId) {
       const doc = doctors.find(d => d.id === docId);
-      const banners = (doc && doc.banners && doc.banners.length) ? doc.banners : DEFAULT_BANNERS;
-      activeCarouselIndexes[docId] = (activeCarouselIndexes[docId] - 1 + banners.length) % banners.length;
-      document.getElementById(`banner-${docId}`).src = banners[activeCarouselIndexes[docId]];
+      const banners = (doc && doc.banners && doc.banners.length >= 2) ? doc.banners : null;
+      if (!banners) return;
+      updateCarouselSlide(docId, banners, -1);
+      startCarouselAutoplay(docId, banners);
     }
 
     function nextBanner(docId) {
       const doc = doctors.find(d => d.id === docId);
-      const banners = (doc && doc.banners && doc.banners.length) ? doc.banners : DEFAULT_BANNERS;
-      activeCarouselIndexes[docId] = (activeCarouselIndexes[docId] + 1) % banners.length;
-      document.getElementById(`banner-${docId}`).src = banners[activeCarouselIndexes[docId]];
+      const banners = (doc && doc.banners && doc.banners.length >= 2) ? doc.banners : null;
+      if (!banners) return;
+      updateCarouselSlide(docId, banners, 1);
+      startCarouselAutoplay(docId, banners);
     }
 
     async function saveDoctor(e) {
@@ -1147,10 +1211,11 @@
 
     function saveData() {
       localStorage.setItem('app_med_doctors', JSON.stringify(doctors));
+      localStorage.setItem('app_med_custom_specialties', JSON.stringify(customSpecialties));
     }
 
     function exportData() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(doctors, null, 2));
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ doctors, customSpecialties }, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
       downloadAnchor.setAttribute("download", `tu_medico_digital_${new Date().toISOString().slice(0,10)}.json`);
