@@ -198,6 +198,21 @@
     .form-row { display: flex; gap: 10px; }
     .form-row .form-group { flex: 1; }
 
+    .custom-specialty-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px dashed var(--primary);
+      border-radius: 8px;
+    }
+    .custom-specialty-box.active { display: block; }
+    .custom-specialty-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
     .rating-stars { color: #f59e0b; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
     .comments-list, .history-list, .metrics-list, .admin-doctors-list {
       font-size: 12px; max-height: 240px; overflow-y: auto; margin-bottom: 10px;
@@ -270,7 +285,7 @@
       </div>
       
       <div class="admin-grid">
-        <button type="button" class="btn btn-primary" onclick="closeModal('modal-admin'); openModal('modal-doctor')">+ Agregar Nuevo Registro Médico</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('modal-admin'); openNewDoctorModal()">+ Agregar Nuevo Registro Médico</button>
         <button type="button" class="btn btn-primary" onclick="closeModal('modal-admin'); openMetricsModal()">📊 Métricas de Consultas</button>
         <button type="button" class="btn btn-secondary" onclick="closeModal('modal-admin'); fetchFromGoogleSheets()">🔄 Sincronizar con Google Sheets</button>
         <button type="button" class="btn btn-secondary" onclick="closeModal('modal-admin'); exportData()">📥 Exportar Base de Datos (JSON)</button>
@@ -299,7 +314,12 @@
         <div class="form-row">
           <div class="form-group">
             <label>Especialidad *</label>
-            <select id="doc-specialty" required></select>
+            <select id="doc-specialty" required onchange="toggleCustomSpecialtyInput()"></select>
+            <div id="custom-specialty-wrapper" class="custom-specialty-box">
+              <label for="doc-custom-specialty">Nueva especialidad (no está en la lista) *</label>
+              <input type="text" id="doc-custom-specialty" placeholder="Ej: Medicina del Deporte, Geriatría...">
+              <div class="custom-specialty-hint">Solo úsala si la especialidad no figura en el desplegable; se sumará a la búsqueda.</div>
+            </div>
           </div>
           <div class="form-group">
             <label>Foto Perfil (URL)</label>
@@ -438,6 +458,108 @@
 
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcsHHw64ZiFn9yEd6ltILWj__-pRwkO5kTFqK1flepas3MydpsNRVn3rzhKFKUZHhE4A/exec";
+    const OTHER_SPECIALTY_VALUE = "__OTHER_SPECIALTY__";
+
+    const DEFAULT_SPECIALTIES = [
+      "Alergología", "Anestesiología", "Cardiología", "Cirugía General", "Cirugía Plástica",
+      "Dermatología", "Emergenciología", "Endocrinología", "Fisioterapia / Rehabilitación",
+      "Gastroenterología", "Ginecología y Obstetricia", "Hematología", "Infectología",
+      "Laboratorio Clínico", "Medicina General", "Medicina Interna", "Nefrología", 
+      "Neumonología", "Neurología", "Nutrición y Dietética", "Odontología", "Oftalmología",
+      "Oncología", "Otorrinolaringología", "Pediatría", "Psiquiatría / Psicología",
+      "Radiología / Imágenes", "Traumatología y Ortopedia", "Urología"
+    ];
+
+    let customSpecialties = JSON.parse(localStorage.getItem('app_med_custom_specialties')) || [];
+
+    function normalizeText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function getAllSpecialties() {
+      const merged = [...DEFAULT_SPECIALTIES];
+      const seen = new Set(merged.map(s => normalizeText(s)));
+
+      [...customSpecialties, ...doctors.map(d => d.specialty)].forEach(sp => {
+        const clean = String(sp || "").trim();
+        const key = normalizeText(clean);
+        if (clean && !seen.has(key)) {
+          seen.add(key);
+          merged.push(clean);
+        }
+      });
+
+      return merged.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    }
+
+    function findExistingSpecialty(inputName) {
+      const target = normalizeText(inputName);
+      if (!target) return null;
+      return getAllSpecialties().find(sp => normalizeText(sp) === target) || null;
+    }
+
+    function addCustomSpecialtyIfMissing(specialtyName) {
+      const clean = String(specialtyName || "").trim();
+      if (!clean) return "";
+      const existing = findExistingSpecialty(clean);
+      if (existing) return existing;
+
+      customSpecialties.push(clean);
+      localStorage.setItem('app_med_custom_specialties', JSON.stringify(customSpecialties));
+      populateSpecialties(clean);
+      return clean;
+    }
+
+    function populateSpecialties(selectedValue = "") {
+      const filterSelect = document.getElementById('filter-specialty');
+      const formSelect = document.getElementById('doc-specialty');
+      const currentFilter = filterSelect.value;
+      const allSp = getAllSpecialties();
+
+      filterSelect.innerHTML = `<option value="">Todas las Especialidades</option>`;
+      formSelect.innerHTML = `<option value="" disabled ${!selectedValue ? 'selected' : ''}>Selecciona una especialidad...</option>`;
+
+      allSp.forEach(sp => {
+        filterSelect.innerHTML += `<option value="${sp}">${sp}</option>`;
+        const isSelected = selectedValue && normalizeText(selectedValue) === normalizeText(sp) ? 'selected' : '';
+        formSelect.innerHTML += `<option value="${sp}" ${isSelected}>${sp}</option>`;
+      });
+
+      formSelect.innerHTML += `<option value="${OTHER_SPECIALTY_VALUE}">➕ Otra especialidad (no está en la lista)</option>`;
+
+      if (currentFilter && allSp.some(sp => normalizeText(sp) === normalizeText(currentFilter))) {
+        filterSelect.value = currentFilter;
+      }
+    }
+
+    function toggleCustomSpecialtyInput() {
+      const selectEl = document.getElementById('doc-specialty');
+      const wrapperEl = document.getElementById('custom-specialty-wrapper');
+      const customInput = document.getElementById('doc-custom-specialty');
+
+      if (selectEl.value === OTHER_SPECIALTY_VALUE) {
+        wrapperEl.classList.add('active');
+        customInput.required = true;
+        customInput.focus();
+      } else {
+        wrapperEl.classList.remove('active');
+        customInput.required = false;
+        customInput.value = '';
+      }
+    }
+
+    function openNewDoctorModal() {
+      document.getElementById('doc-id').value = '';
+      document.getElementById('modal-doc-title').innerText = "Nuevo Registro Médico";
+      document.getElementById('form-doctor').reset();
+      populateSpecialties("");
+      toggleCustomSpecialtyInput();
+      openModal('modal-doctor');
+    }
 
     // --- CONTADORES GLOBALES EN GOOGLE SHEETS ---
     async function registerGlobalVisit() {
@@ -530,16 +652,6 @@
       closeInstallBanner();
     }
 
-    const SPECIALTIES = [
-      "Alergología", "Anestesiología", "Cardiología", "Cirugía General", "Cirugía Plástica",
-      "Dermatología", "Emergenciología", "Endocrinología", "Fisioterapia / Rehabilitación",
-      "Gastroenterología", "Ginecología y Obstetricia", "Hematología", "Infectología",
-      "Laboratorio Clínico", "Medicina General", "Medicina Interna", "Nefrología", 
-      "Neumonología", "Neurología", "Nutrición y Dietética", "Odontología", "Oftalmología",
-      "Oncología", "Otorrinolaringología", "Pediatría", "Psiquiatría / Psicología",
-      "Radiología / Imágenes", "Traumatología y Ortopedia", "Urología"
-    ];
-
     const CASHEA_SVG = `
       <svg class="cashea-svg-icon" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M250 50C180 50 110 120 110 250C110 380 180 450 250 450C320 450 380 390 380 320H280C280 340 265 350 250 350C195 350 190 290 190 250C190 210 195 150 250 150C265 150 280 160 280 180H380C380 110 320 50 250 50Z" fill="black"/>
@@ -559,6 +671,7 @@
     function init() {
       registerGlobalVisit();
       populateSpecialties();
+      toggleCustomSpecialtyInput();
       fetchFromGoogleSheets();
     }
 
@@ -588,6 +701,7 @@
             history: item.history ? (typeof item.history === 'string' ? JSON.parse(item.history) : item.history) : []
           }));
           localStorage.setItem('app_med_doctors', JSON.stringify(doctors));
+          populateSpecialties();
           statusEl.innerHTML = "🟢 Conectado con Google Sheets";
         } else {
           statusEl.innerHTML = "🟢 Conectado (Hoja Lista)";
@@ -654,6 +768,7 @@
       if (confirm('¿Desea eliminar definitivamente este registro médico?')) {
         doctors = doctors.filter(d => d.id !== id);
         saveData();
+        populateSpecialties();
         renderDoctors();
         renderAdminDoctorsList();
         await syncToGoogleSheets();
@@ -674,15 +789,6 @@
       } else if (current !== null) {
         alert("Clave actual incorrecta.");
       }
-    }
-
-    function populateSpecialties() {
-      const filterSelect = document.getElementById('filter-specialty');
-      const formSelect = document.getElementById('doc-specialty');
-      SPECIALTIES.forEach(sp => {
-        filterSelect.innerHTML += `<option value="${sp}">${sp}</option>`;
-        formSelect.innerHTML += `<option value="${sp}">${sp}</option>`;
-      });
     }
 
     async function trackQuery(docId) {
@@ -734,13 +840,13 @@
 
     function sendMetricsEmail() {
       const totalQueries = doctors.reduce((acc, d) => acc + (d.queryCount || 0), 0);
-      let bodyText = `Informe de Métricas - TU MEDICO DIGITAL%0D%0A`;
-      bodyText += `Total de consultas registradas: ${totalQueries}%0D%0A%0D%0A`;
+      let bodyText = `Informe de Métricas - TU MEDICO DIGITAL\n`;
+      bodyText += `Total de consultas registradas: ${totalQueries}\n\n`;
       doctors.forEach(d => {
-        bodyText += `- ${d.name} (${d.specialty}): ${d.queryCount || 0} consultas%0D%0A`;
+        bodyText += `- ${d.name} (${d.specialty}): ${d.queryCount || 0} consultas\n`;
       });
       
-      window.location.href = `mailto:Optimotor.ve@gmail.com?subject=Informe%20de%20Métricas%20-%20TU%20MEDICO%20DIGITAL&body=${bodyText}`;
+      window.location.href = `mailto:Optimotor.ve@gmail.com?subject=${encodeURIComponent('Informe de Métricas - TU MEDICO DIGITAL')}&body=${encodeURIComponent(bodyText)}`;
     }
 
     function renderDoctors() {
@@ -756,7 +862,7 @@
         const matchSearch = doc.name.toLowerCase().includes(search) || 
                             (doc.clinic && doc.clinic.toLowerCase().includes(search)) ||
                             doc.specialty.toLowerCase().includes(search);
-        const matchSp = filterSp === "" || doc.specialty === filterSp;
+        const matchSp = filterSp === "" || normalizeText(doc.specialty) === normalizeText(filterSp);
         return matchSearch && matchSp;
       });
 
@@ -843,6 +949,24 @@
     async function saveDoctor(e) {
       e.preventDefault();
       const id = document.getElementById('doc-id').value;
+      const selectedSpecialty = document.getElementById('doc-specialty').value;
+      let finalSpecialty = selectedSpecialty;
+
+      if (selectedSpecialty === OTHER_SPECIALTY_VALUE) {
+        const customSp = document.getElementById('doc-custom-specialty').value.trim();
+        if (!customSp) {
+          alert("Por favor, escribe la especialidad ya que no aparece en la lista.");
+          document.getElementById('doc-custom-specialty').focus();
+          return;
+        }
+        const existingMatch = findExistingSpecialty(customSp);
+        if (existingMatch) {
+          finalSpecialty = existingMatch;
+        } else {
+          finalSpecialty = addCustomSpecialtyIfMissing(customSp);
+        }
+      }
+
       const rawBanners = document.getElementById('doc-banners').value;
       const bannersArr = rawBanners.split(',').map(b => b.trim()).filter(b => b.length > 0);
 
@@ -853,7 +977,7 @@
       const newDoc = {
         id: id || Date.now().toString(),
         name: document.getElementById('doc-name').value,
-        specialty: document.getElementById('doc-specialty').value,
+        specialty: finalSpecialty,
         photo: document.getElementById('doc-photo').value,
         clinic: document.getElementById('doc-clinic').value,
         phone: document.getElementById('doc-phone').value,
@@ -877,8 +1001,8 @@
       }
 
       saveData();
+      populateSpecialties();
       closeModal('modal-doctor');
-      document.getElementById('form-doctor').reset();
       renderDoctors();
       await syncToGoogleSheets();
     }
@@ -887,9 +1011,11 @@
       const doc = doctors.find(d => d.id === id);
       if (!doc) return;
 
+      populateSpecialties(doc.specialty);
       document.getElementById('doc-id').value = doc.id;
       document.getElementById('doc-name').value = doc.name;
       document.getElementById('doc-specialty').value = doc.specialty;
+      toggleCustomSpecialtyInput();
       document.getElementById('doc-photo').value = doc.photo || '';
       document.getElementById('doc-clinic').value = doc.clinic || '';
       document.getElementById('doc-phone').value = doc.phone;
@@ -1015,6 +1141,7 @@
         document.getElementById('doc-id').value = '';
         document.getElementById('modal-doc-title').innerText = "Nuevo Registro Médico";
         document.getElementById('form-doctor').reset();
+        toggleCustomSpecialtyInput();
       }
     }
 
