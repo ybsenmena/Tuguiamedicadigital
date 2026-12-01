@@ -154,6 +154,15 @@
       position: relative; border: 1px solid #cbd5e1;
       background: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.12);
     }
+    .promo-carousel-link {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+    }
+    .promo-carousel-link.has-link {
+      cursor: pointer;
+    }
     .promo-carousel-box img {
       width: 100%; height: 100%; object-fit: cover; display: block;
     }
@@ -348,6 +357,10 @@
           <label>Imágenes Promocionales (URLs separadas por comas)</label>
           <input type="text" id="doc-banners" placeholder="https://img1.jpg, https://img2.jpg">
         </div>
+        <div class="form-group">
+          <label>Enlaces de Destino del Carrusel (URLs separadas por comas, opcional)</label>
+          <input type="text" id="doc-banner-links" placeholder="https://instagram.com/..., https://wa.me/...">
+        </div>
         <div class="form-row">
           <div class="form-group">
             <label><input type="checkbox" id="doc-insurance"> Acepta Seguros</label>
@@ -471,11 +484,76 @@
       "Radiología / Imágenes", "Traumatología y Ortopedia", "Urología"
     ];
 
+    const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80";
+    const DEFAULT_BANNERS = [
+      "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&auto=format&fit=crop&q=80",
+      "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&auto=format&fit=crop&q=80"
+    ];
+
     let doctors = JSON.parse(localStorage.getItem('app_med_doctors')) || [];
     let customSpecialties = JSON.parse(localStorage.getItem('app_med_custom_specialties')) || [];
     let APP_PASSKEY = localStorage.getItem('app_med_passkey') || "123456789*";
     let activeCarouselIndexes = {};
     let carouselTimers = {};
+
+    function sanitizeUrl(url) {
+      const trimmed = String(url || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/^[\w.-]+\.[a-z]{2,}/i.test(trimmed)) return `https://${trimmed}`;
+      return "";
+    }
+
+    function getCardBanners(doc) {
+      const cleaned = Array.isArray(doc && doc.banners)
+        ? doc.banners.map(b => String(b || "").trim()).filter(b => b.length > 0)
+        : [];
+      return cleaned.length > 0 ? cleaned : DEFAULT_BANNERS;
+    }
+
+    function getBannerLinkForIndex(doc, idx) {
+      const links = Array.isArray(doc && doc.bannerLinks)
+        ? doc.bannerLinks.map(l => sanitizeUrl(l))
+        : [];
+      if (links.length === 0) return "";
+      return links[idx % links.length] || "";
+    }
+
+    function syncCarouselLinkHref(doc, idx) {
+      const linkEl = document.getElementById(`banner-link-${doc.id}`);
+      if (!linkEl) return;
+      const targetUrl = getBannerLinkForIndex(doc, idx);
+      if (targetUrl) {
+        linkEl.href = targetUrl;
+        linkEl.classList.add("has-link");
+      } else {
+        linkEl.removeAttribute("href");
+        linkEl.classList.remove("has-link");
+      }
+    }
+
+    function handleBannerClick(e, docId) {
+      const doc = doctors.find(d => d.id === docId);
+      if (!doc) return;
+      const banners = getCardBanners(doc);
+      const currentIdx = (activeCarouselIndexes[docId] || 0) % banners.length;
+      const targetUrl = getBannerLinkForIndex(doc, currentIdx);
+      if (!targetUrl) {
+        e.preventDefault();
+        return;
+      }
+      trackQuery(docId);
+    }
+
+    function handleBannerError(imgEl, docId) {
+      if (!imgEl) return;
+      const fallback = DEFAULT_BANNERS[0];
+      if (imgEl.dataset.fallbackApplied === "true" || imgEl.src === fallback) {
+        return;
+      }
+      imgEl.dataset.fallbackApplied = "true";
+      imgEl.src = fallback;
+    }
 
     function clearAllCarouselTimers() {
       Object.keys(carouselTimers).forEach(docId => {
@@ -495,7 +573,13 @@
       const currentIdx = activeCarouselIndexes[docId] || 0;
       const nextIdx = (currentIdx + step + banners.length) % banners.length;
       activeCarouselIndexes[docId] = nextIdx;
+      imgEl.dataset.fallbackApplied = "false";
       imgEl.src = banners[nextIdx];
+
+      const doc = doctors.find(d => d.id === docId);
+      if (doc) {
+        syncCarouselLinkHref(doc, nextIdx);
+      }
     }
 
     function startCarouselAutoplay(docId, banners) {
@@ -707,12 +791,6 @@
       </svg>
     `;
 
-    const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80";
-    const DEFAULT_BANNERS = [
-      "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&auto=format&fit=crop&q=80"
-    ];
-
     function init() {
       registerGlobalVisit();
       populateSpecialties();
@@ -740,7 +818,12 @@
             schedule: item.schedule || "",
             address: item.address || "",
             photo: item.photo || "",
-            banners: typeof item.banners === 'string' ? item.banners.split(',').filter(b => b) : (Array.isArray(item.banners) ? item.banners : []),
+            banners: typeof item.banners === 'string'
+              ? item.banners.split(',').map(b => b.trim()).filter(b => b)
+              : (Array.isArray(item.banners) ? item.banners.map(b => String(b || "").trim()).filter(b => b) : []),
+            bannerLinks: typeof item.bannerLinks === 'string'
+              ? item.bannerLinks.split(',').map(l => sanitizeUrl(l))
+              : (Array.isArray(item.bannerLinks) ? item.bannerLinks.map(l => sanitizeUrl(l)) : []),
             insurance: item.insurance === true || item.insurance === "TRUE" || item.insurance === "true",
             cashea: item.cashea === true || item.cashea === "TRUE" || item.cashea === "true",
             notes: item.notes || "",
@@ -931,19 +1014,23 @@
         const avgRating = getAverageRating(doc.reviews);
         const starsText = doc.reviews && doc.reviews.length ? `⭐ ${avgRating} (${doc.reviews.length})` : 'Sin valoraciones';
         const photoUrl = doc.photo && doc.photo.trim() !== "" ? doc.photo : DEFAULT_AVATAR;
-        const banners = (doc.banners && doc.banners.length > 0) ? doc.banners : [];
+        const banners = getCardBanners(doc);
         const hasMultipleBanners = banners.length >= 2;
 
         if (!(doc.id in activeCarouselIndexes)) activeCarouselIndexes[doc.id] = 0;
-        const currentBannerIdx = banners.length > 0 ? (activeCarouselIndexes[doc.id] % banners.length) : 0;
+        const currentBannerIdx = activeCarouselIndexes[doc.id] % banners.length;
         activeCarouselIndexes[doc.id] = currentBannerIdx;
+
+        const targetUrl = getBannerLinkForIndex(doc, currentBannerIdx);
+        const hrefAttr = targetUrl ? `href="${targetUrl}" target="_blank" rel="noopener noreferrer"` : "";
+        const linkClass = targetUrl ? "promo-carousel-link has-link" : "promo-carousel-link";
 
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
           <div>
             <div class="card-top-section">
-              <img src="${photoUrl}" class="doc-avatar" alt="Foto ${doc.name}">
+              <img src="${photoUrl}" class="doc-avatar" alt="Foto ${doc.name}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';">
               <div class="card-header-info">
                 <div class="card-title">${doc.name}</div>
                 <div class="card-subtitle">${doc.specialty}</div>
@@ -963,17 +1050,17 @@
               ${doc.notes ? `<strong>📝 Nota:</strong> ${doc.notes}` : ''}
             </div>
 
-            ${banners.length > 0 ? `
-              <div class="promo-carousel-container">
-                <div class="promo-carousel-box">
-                  <img src="${banners[currentBannerIdx]}" id="banner-${doc.id}" alt="Imagen Promocional">
-                  ${hasMultipleBanners ? `
-                    <button type="button" class="carousel-btn prev" onclick="prevBanner('${doc.id}')">&lt;</button>
-                    <button type="button" class="carousel-btn next" onclick="nextBanner('${doc.id}')">&gt;</button>
-                  ` : ''}
-                </div>
+            <div class="promo-carousel-container">
+              <div class="promo-carousel-box">
+                <a id="banner-link-${doc.id}" class="${linkClass}" ${hrefAttr} onclick="handleBannerClick(event, '${doc.id}')">
+                  <img src="${banners[currentBannerIdx]}" id="banner-${doc.id}" alt="Imagen Promocional" onerror="handleBannerError(this, '${doc.id}')">
+                </a>
+                ${hasMultipleBanners ? `
+                  <button type="button" class="carousel-btn prev" onclick="prevBanner('${doc.id}')">&lt;</button>
+                  <button type="button" class="carousel-btn next" onclick="nextBanner('${doc.id}')">&gt;</button>
+                ` : ''}
               </div>
-            ` : ''}
+            </div>
           </div>
 
           <div>
@@ -996,16 +1083,16 @@
 
     function prevBanner(docId) {
       const doc = doctors.find(d => d.id === docId);
-      const banners = (doc && doc.banners && doc.banners.length >= 2) ? doc.banners : null;
-      if (!banners) return;
+      const banners = getCardBanners(doc);
+      if (!banners || banners.length < 2) return;
       updateCarouselSlide(docId, banners, -1);
       startCarouselAutoplay(docId, banners);
     }
 
     function nextBanner(docId) {
       const doc = doctors.find(d => d.id === docId);
-      const banners = (doc && doc.banners && doc.banners.length >= 2) ? doc.banners : null;
-      if (!banners) return;
+      const banners = getCardBanners(doc);
+      if (!banners || banners.length < 2) return;
       updateCarouselSlide(docId, banners, 1);
       startCarouselAutoplay(docId, banners);
     }
@@ -1034,6 +1121,9 @@
       const rawBanners = document.getElementById('doc-banners').value;
       const bannersArr = rawBanners.split(',').map(b => b.trim()).filter(b => b.length > 0);
 
+      const rawBannerLinks = document.getElementById('doc-banner-links').value;
+      const bannerLinksArr = rawBannerLinks.split(',').map(l => sanitizeUrl(l));
+
       const regDate = id ? (doctors.find(d => d.id === id)?.registrationDate || new Date().toISOString()) : new Date().toISOString();
       const expDate = id ? (doctors.find(d => d.id === id)?.expirationDate || new Date(new Date().getTime() + (365 * 24 * 60 * 60 * 1000)).toISOString()) : new Date(new Date().getTime() + (365 * 24 * 60 * 60 * 1000)).toISOString();
       const queryCount = id ? (doctors.find(d => d.id === id)?.queryCount || 0) : 0;
@@ -1048,6 +1138,7 @@
         schedule: document.getElementById('doc-schedule').value,
         address: document.getElementById('doc-address').value,
         banners: bannersArr,
+        bannerLinks: bannerLinksArr,
         insurance: document.getElementById('doc-insurance').checked,
         cashea: document.getElementById('doc-cashea').checked,
         notes: document.getElementById('doc-notes').value,
@@ -1086,6 +1177,7 @@
       document.getElementById('doc-schedule').value = doc.schedule || '';
       document.getElementById('doc-address').value = doc.address || '';
       document.getElementById('doc-banners').value = (doc.banners || []).join(', ');
+      document.getElementById('doc-banner-links').value = (doc.bannerLinks || []).join(', ');
       document.getElementById('doc-insurance').checked = doc.insurance;
       document.getElementById('doc-cashea').checked = doc.cashea;
       document.getElementById('doc-notes').value = doc.notes || '';
