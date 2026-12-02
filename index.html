@@ -143,8 +143,17 @@
     }
 
     .card-header-info { flex: 1; min-width: 0; }
-    .card-title { font-size: 17px; color: var(--primary-dark); font-weight: 700; margin-bottom: 2px; }
-    .card-subtitle { font-size: 12px; color: var(--secondary); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+    .card-title {
+      font-size: 17px; color: var(--primary-dark); font-weight: 700; margin-bottom: 2px;
+      cursor: pointer; text-decoration: underline; text-decoration-color: rgba(0, 119, 182, 0.28);
+      text-underline-offset: 2px;
+    }
+    .card-title:hover { color: var(--primary); }
+    .card-subtitle {
+      font-size: 12px; color: var(--secondary); font-weight: 700; text-transform: uppercase;
+      margin-bottom: 4px; cursor: pointer; display: inline-block;
+    }
+    .card-subtitle:hover { color: var(--primary); }
 
     .promo-carousel-container {
       display: flex; justify-content: center; margin: 12px 0;
@@ -222,6 +231,33 @@
       margin-top: 4px;
     }
 
+    .profile-hero {
+      display: flex; gap: 14px; align-items: center; margin-bottom: 14px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .profile-hero img {
+      width: 78px; height: 78px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--primary); flex-shrink: 0;
+    }
+    .profile-section {
+      margin-bottom: 14px; background: #f8fafc; padding: 12px;
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .profile-section h4 {
+      font-size: 13px; color: var(--primary-dark); margin-bottom: 6px;
+    }
+    .profile-section p {
+      font-size: 13px; color: var(--text); line-height: 1.5; white-space: pre-line;
+    }
+    .profile-gallery {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 8px; margin-top: 8px;
+    }
+    .profile-gallery img {
+      width: 100%; height: 95px; object-fit: cover; border-radius: 8px;
+      border: 1px solid #cbd5e1; background: #000;
+    }
+
     .rating-stars { color: #f59e0b; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
     .comments-list, .history-list, .metrics-list, .admin-doctors-list {
       font-size: 12px; max-height: 240px; overflow-y: auto; margin-bottom: 10px;
@@ -284,6 +320,17 @@
   </div>
 
   <div class="cards-container" id="doctors-container"></div>
+
+  <!-- MODAL FICHA PERSONALIZADA -->
+  <div class="modal" id="modal-profile">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Ficha del Especialista</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modal-profile')">&times;</button>
+      </div>
+      <div id="profile-detail-body"></div>
+    </div>
+  </div>
 
   <!-- MODAL DE PANEL DE ADMINISTRACIÓN -->
   <div class="modal" id="modal-admin">
@@ -361,6 +408,27 @@
           <label>Enlaces de Destino del Carrusel (URLs separadas por comas, opcional)</label>
           <input type="text" id="doc-banner-links" placeholder="https://instagram.com/..., https://wa.me/...">
         </div>
+
+        <hr style="margin: 14px 0; border: 0; border-top: 1px solid #e2e8f0;">
+        <h4 style="font-size: 13px; color: var(--primary-dark); margin-bottom: 10px;">Datos de Ficha Personalizada</h4>
+
+        <div class="form-group">
+          <label>Perfil / Biografía</label>
+          <textarea id="doc-bio" rows="2" placeholder="Resumen profesional, enfoque o trayectoria..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Servicios / Procedimientos</label>
+          <textarea id="doc-services" rows="2" placeholder="Ej: Consulta general, ecografía, control preventivo..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Información Adicional</label>
+          <input type="text" id="doc-extra-info" placeholder="Ej: Idiomas, preparación previa, convenios...">
+        </div>
+        <div class="form-group">
+          <label>Fotos de la Ficha (URLs separadas por comas)</label>
+          <input type="text" id="doc-profile-photos" placeholder="https://foto1.jpg, https://foto2.jpg">
+        </div>
+
         <div class="form-row">
           <div class="form-group">
             <label><input type="checkbox" id="doc-insurance"> Acepta Seguros</label>
@@ -502,6 +570,96 @@
       if (/^https?:\/\//i.test(trimmed)) return trimmed;
       if (/^[\w.-]+\.[a-z]{2,}/i.test(trimmed)) return `https://${trimmed}`;
       return "";
+    }
+
+    function parseCommaList(val) {
+      if (Array.isArray(val)) return val.map(x => String(x || "").trim()).filter(Boolean);
+      if (typeof val === "string") {
+        const trimmed = val.trim();
+        if (!trimmed) return [];
+        if (trimmed.startsWith("[")) {
+          try {
+            const arr = JSON.parse(trimmed);
+            return Array.isArray(arr) ? arr.map(x => String(x || "").trim()).filter(Boolean) : [];
+          } catch (e) {}
+        }
+        return trimmed.split(",").map(x => x.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function openProfileModal(docId) {
+      const doc = doctors.find(d => d.id === docId);
+      if (!doc) return;
+
+      trackQuery(docId);
+
+      const photoUrl = doc.photo && doc.photo.trim() !== "" ? doc.photo : DEFAULT_AVATAR;
+      const avgRating = getAverageRating(doc.reviews);
+      const starsText = doc.reviews && doc.reviews.length ? `⭐ ${avgRating} (${doc.reviews.length})` : 'Sin valoraciones';
+      const gallery = parseCommaList(doc.profilePhotos);
+
+      const galleryHtml = gallery.length > 0
+        ? `
+          <div class="profile-section">
+            <h4>🖼️ Galería de la Ficha</h4>
+            <div class="profile-gallery">
+              ${gallery.map(url => `<img src="${url}" alt="Foto de ficha ${doc.name}" onerror="this.onerror=null;this.src='${DEFAULT_BANNERS[0]}';">`).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      const bioHtml = doc.bio
+        ? `<div class="profile-section"><h4>👨‍⚕️ Perfil Profesional</h4><p>${doc.bio}</p></div>`
+        : '';
+
+      const servicesHtml = doc.services
+        ? `<div class="profile-section"><h4>🩺 Servicios y Procedimientos</h4><p>${doc.services}</p></div>`
+        : '';
+
+      const extraInfoHtml = doc.extraInfo
+        ? `<div class="profile-section"><h4>ℹ️ Información Adicional</h4><p>${doc.extraInfo}</p></div>`
+        : '';
+
+      const cleanPhone = String(doc.phone || "").replace(/[^0-9]/g, "");
+
+      document.getElementById('profile-detail-body').innerHTML = `
+        <div class="profile-hero">
+          <img src="${photoUrl}" alt="Foto ${doc.name}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';">
+          <div>
+            <div style="font-size:18px; font-weight:700; color:var(--primary-dark);">${doc.name}</div>
+            <div style="font-size:12px; font-weight:700; color:var(--secondary); text-transform:uppercase; margin:2px 0;">${doc.specialty}</div>
+            <div class="rating-stars">${starsText}</div>
+          </div>
+        </div>
+
+        <div class="badge-container" style="margin-bottom:12px;">
+          ${doc.insurance ? `<span class="badge badge-insurance">Acepta Seguro</span>` : ''}
+          ${doc.cashea ? `<span class="badge badge-cashea">${CASHEA_SVG} Cashea</span>` : ''}
+        </div>
+
+        <div class="profile-section">
+          <h4>📍 Atención y Ubicación</h4>
+          <p><strong>Centro:</strong> ${doc.clinic || 'No especificada'}
+<strong>Horario:</strong> ${doc.schedule || 'Consultar'}
+<strong>Dirección:</strong> ${doc.address || 'No registrada'}${doc.notes ? `\n<strong>Nota:</strong> ${doc.notes}` : ''}</p>
+        </div>
+
+        ${bioHtml}
+        ${servicesHtml}
+        ${extraInfoHtml}
+        ${galleryHtml}
+
+        <div class="card-buttons" style="margin-top:12px;">
+          <a href="https://wa.me/${cleanPhone}?text=Hola%20${encodeURIComponent(doc.name)},%20vi%20su%20ficha%20en%20Tu%20Guía%20Médica%20Digital%20y%20quisiera%20solicitar%20información." target="_blank" class="btn btn-success btn-sm">WhatsApp</a>
+          <a href="tel:${doc.phone}" class="btn btn-call btn-sm">Llamar</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(doc.address || doc.clinic)}" target="_blank" class="btn btn-maps btn-sm">Mapa</a>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="closeModal('modal-profile'); openReviewsModal('${doc.id}')">⭐ Ver / Dejar Opiniones</button>
+      `;
+
+      openModal('modal-profile');
     }
 
     function getCardBanners(doc) {
@@ -818,19 +976,19 @@
             schedule: item.schedule || "",
             address: item.address || "",
             photo: item.photo || "",
-            banners: typeof item.banners === 'string'
-              ? item.banners.split(',').map(b => b.trim()).filter(b => b)
-              : (Array.isArray(item.banners) ? item.banners.map(b => String(b || "").trim()).filter(b => b) : []),
-            bannerLinks: typeof item.bannerLinks === 'string'
-              ? item.bannerLinks.split(',').map(l => sanitizeUrl(l))
-              : (Array.isArray(item.bannerLinks) ? item.bannerLinks.map(l => sanitizeUrl(l)) : []),
+            banners: parseCommaList(item.banners),
+            bannerLinks: parseCommaList(item.bannerLinks).map(l => sanitizeUrl(l)),
             insurance: item.insurance === true || item.insurance === "TRUE" || item.insurance === "true",
             cashea: item.cashea === true || item.cashea === "TRUE" || item.cashea === "true",
             notes: item.notes || "",
             expirationDate: item.expirationDate || "",
             queryCount: parseInt(item.queryCount || item.consultas || 0),
             reviews: item.reviews ? (typeof item.reviews === 'string' ? JSON.parse(item.reviews) : item.reviews) : [],
-            history: item.history ? (typeof item.history === 'string' ? JSON.parse(item.history) : item.history) : []
+            history: item.history ? (typeof item.history === 'string' ? JSON.parse(item.history) : item.history) : [],
+            profilePhotos: parseCommaList(item.profilePhotos),
+            bio: item.bio || "",
+            services: item.services || "",
+            extraInfo: item.extraInfo || ""
           }));
           localStorage.setItem('app_med_doctors', JSON.stringify(doctors));
         }
@@ -850,15 +1008,18 @@
       const statusEl = document.getElementById('sync-status');
       statusEl.innerHTML = "⏳ Guardando en Google Sheets...";
       try {
-        await fetch(GOOGLE_SCRIPT_URL, {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
           method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             doctors: doctors,
             specialties: customSpecialties
           })
         });
+        const data = await res.json();
+        if (data && data.ok === false) {
+          throw new Error(data.error || "Error al guardar en Google Sheets");
+        }
         statusEl.innerHTML = "🟢 Conectado con Google Sheets";
       } catch (err) {
         console.error("Error guardando en Google Sheets:", err);
@@ -1032,8 +1193,8 @@
             <div class="card-top-section">
               <img src="${photoUrl}" class="doc-avatar" alt="Foto ${doc.name}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';">
               <div class="card-header-info">
-                <div class="card-title">${doc.name}</div>
-                <div class="card-subtitle">${doc.specialty}</div>
+                <div class="card-title" onclick="openProfileModal('${doc.id}')" title="Ver ficha completa">${doc.name}</div>
+                <div class="card-subtitle" onclick="openProfileModal('${doc.id}')" title="Ver ficha y servicios">${doc.specialty}</div>
                 <div class="rating-stars">${starsText}</div>
               </div>
             </div>
@@ -1124,6 +1285,11 @@
       const rawBannerLinks = document.getElementById('doc-banner-links').value;
       const bannerLinksArr = rawBannerLinks.split(',').map(l => sanitizeUrl(l));
 
+      const profilePhotosArr = parseCommaList(document.getElementById('doc-profile-photos').value);
+      const bioVal = document.getElementById('doc-bio').value.trim();
+      const servicesVal = document.getElementById('doc-services').value.trim();
+      const extraInfoVal = document.getElementById('doc-extra-info').value.trim();
+
       const regDate = id ? (doctors.find(d => d.id === id)?.registrationDate || new Date().toISOString()) : new Date().toISOString();
       const expDate = id ? (doctors.find(d => d.id === id)?.expirationDate || new Date(new Date().getTime() + (365 * 24 * 60 * 60 * 1000)).toISOString()) : new Date(new Date().getTime() + (365 * 24 * 60 * 60 * 1000)).toISOString();
       const queryCount = id ? (doctors.find(d => d.id === id)?.queryCount || 0) : 0;
@@ -1146,7 +1312,11 @@
         expirationDate: expDate,
         queryCount: queryCount,
         reviews: id ? (doctors.find(d => d.id === id)?.reviews || []) : [],
-        history: id ? (doctors.find(d => d.id === id)?.history || []) : []
+        history: id ? (doctors.find(d => d.id === id)?.history || []) : [],
+        profilePhotos: profilePhotosArr,
+        bio: bioVal,
+        services: servicesVal,
+        extraInfo: extraInfoVal
       };
 
       if (id) {
@@ -1178,6 +1348,10 @@
       document.getElementById('doc-address').value = doc.address || '';
       document.getElementById('doc-banners').value = (doc.banners || []).join(', ');
       document.getElementById('doc-banner-links').value = (doc.bannerLinks || []).join(', ');
+      document.getElementById('doc-bio').value = doc.bio || '';
+      document.getElementById('doc-services').value = doc.services || '';
+      document.getElementById('doc-extra-info').value = doc.extraInfo || '';
+      document.getElementById('doc-profile-photos').value = parseCommaList(doc.profilePhotos).join(', ');
       document.getElementById('doc-insurance').checked = doc.insurance;
       document.getElementById('doc-cashea').checked = doc.cashea;
       document.getElementById('doc-notes').value = doc.notes || '';
