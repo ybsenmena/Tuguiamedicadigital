@@ -65,7 +65,7 @@
       height: 104px;
       object-fit: contain;
       border-radius: 22px;
-      animation: heartbeatPulse 1.15s ease-in-out infinite;
+      animation: heartbeatPulse 0.78s ease-in-out infinite;
       will-change: transform;
     }
 
@@ -76,7 +76,7 @@
       letter-spacing: 0.7px;
       color: var(--primary-dark);
       opacity: 0;
-      animation: fadeInTitle 0.85s ease 0.25s forwards;
+      animation: fadeInTitle 0.75s ease 0.2s forwards;
       will-change: opacity, transform;
     }
 
@@ -85,13 +85,13 @@
         transform: scale(1);
       }
       14% {
-        transform: scale(1.14);
+        transform: scale(1.15);
       }
       28% {
         transform: scale(0.98);
       }
       42% {
-        transform: scale(1.1);
+        transform: scale(1.11);
       }
       70% {
         transform: scale(1);
@@ -273,6 +273,35 @@
     .carousel-btn.prev { left: 4px; }
     .carousel-btn.next { right: 4px; }
 
+    .carousel-dots {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 4px 7px;
+      border-radius: 999px;
+      backdrop-filter: blur(2px);
+    }
+    .carousel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+    .carousel-dot.active {
+      width: 16px;
+      background: #ffffff;
+    }
+
     .badge-container { display: flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
     .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; }
     .badge-insurance { background: #e3f2fd; color: #0d47a1; }
@@ -398,7 +427,7 @@
     </div>
 
     <img src="https://i.postimg.cc/fbSYL04G/icono-tu-guia-medica-digital.png" class="header-logo app-icon-img" alt="Logo TU MEDICO DIGITAL">
-    <h2>TU MEDICO DIGITAL</h2>
+    <h2>TU GUIA MEDICO DIGITAL</h2>
     <p style="font-size: 12px; opacity: 0.9;">Directorio de Especialistas y Centros de Salud</p>
     <div class="sync-status" id="sync-status">🟢 Conectado con Google Sheets</div>
   </header>
@@ -422,7 +451,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3>Ficha del Especialista</h3>
-        <button type="button" class="modal-close" onclick="closeModal('modal-profile')">&times;</button>
+        <button type="button" class="modal-close" onclick="closeModal('modal-profile')">×</button>
       </div>
       <div id="profile-detail-body"></div>
     </div>
@@ -433,7 +462,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3>🔐 Panel de Administración</h3>
-        <button type="button" class="modal-close" onclick="closeModal('modal-admin')">&times;</button>
+        <button type="button" class="modal-close" onclick="closeModal('modal-admin')">×</button>
       </div>
       
       <div class="admin-grid">
@@ -455,7 +484,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3 id="modal-doc-title">Nuevo Registro Médico</h3>
-        <button type="button" class="modal-close" onclick="closeModal('modal-doctor')">&times;</button>
+        <button type="button" class="modal-close" onclick="closeModal('modal-doctor')">×</button>
       </div>
       <form id="form-doctor" onsubmit="saveDoctor(event)">
         <input type="hidden" id="doc-id">
@@ -547,7 +576,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3>📊 Métricas de Consultas</h3>
-        <button type="button" class="modal-close" onclick="closeModal('modal-metrics')">&times;</button>
+        <button type="button" class="modal-close" onclick="closeModal('modal-metrics')">×</button>
       </div>
       <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Conteo total de interacciones realizadas por los usuarios:</p>
       <div class="metrics-list" id="metrics-container"></div>
@@ -563,7 +592,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3>Opiniones de Pacientes</h3>
-        <button type="button" class="modal-close" onclick="closeModal('modal-reviews')">&times;</button>
+        <button type="button" class="modal-close" onclick="closeModal('modal-reviews')">×</button>
       </div>
       <div id="reviews-doctor-name" style="font-weight:bold; margin-bottom:10px; color:var(--primary);"></div>
       <div class="comments-list" id="comments-container"></div>
@@ -594,7 +623,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h3>Histórico de Consultas</h3>
-        <button type="button" class="modal-close" onclick="closeModal('modal-history')">&times;</button>
+        <button type="button" class="modal-close" onclick="closeModal('modal-history')">×</button>
       </div>
       <div id="history-doctor-name" style="font-weight:bold; margin-bottom:10px; color:var(--primary);"></div>
       <div class="history-list" id="history-container"></div>
@@ -625,7 +654,7 @@
     <div class="modal-content" style="text-align:center;">
       <div class="modal-header">
         <h3>Código QR de Acceso</h3>
-        <button type="button" class="modal-close" onclick="closeModal('modal-share')">&times;</button>
+        <button type="button" class="modal-close" onclick="closeModal('modal-share')">×</button>
       </div>
       <p style="font-size:13px; color:#666;">Escanea para abrir la app en cualquier teléfono:</p>
       <div id="qrcode-container"></div>
@@ -637,7 +666,7 @@
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcsHHw64ZiFn9yEd6ltILWj__-pRwkO5kTFqK1flepas3MydpsNRVn3rzhKFKUZHhE4A/exec";
     const OTHER_SPECIALTY_VALUE = "__OTHER_SPECIALTY__";
     const CAROUSEL_INTERVAL_MS = 2500;
-    const SPLASH_VISIBLE_MS = 2100;
+    const SPLASH_VISIBLE_MS = 3100;
 
     const DEFAULT_SPECIALTIES = [
       "Alergología", "Anestesiología", "Cardiología", "Cirugía General", "Cirugía Plástica",
@@ -794,6 +823,37 @@
       }
     }
 
+    function syncCarouselDots(docId, activeIdx) {
+      const dotsWrap = document.getElementById(`dots-${docId}`);
+      if (!dotsWrap) return;
+      const dotButtons = dotsWrap.querySelectorAll('.carousel-dot');
+      dotButtons.forEach((btn, i) => {
+        const isActive = i === activeIdx;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    function setCarouselSlideIndex(docId, banners, targetIdx) {
+      if (!banners || banners.length < 2) return;
+      const imgEl = document.getElementById(`banner-${docId}`);
+      if (!imgEl) {
+        clearInterval(carouselTimers[docId]);
+        delete carouselTimers[docId];
+        return;
+      }
+      const normalizedIdx = ((targetIdx % banners.length) + banners.length) % banners.length;
+      activeCarouselIndexes[docId] = normalizedIdx;
+      imgEl.dataset.fallbackApplied = "false";
+      imgEl.src = banners[normalizedIdx];
+
+      const doc = doctors.find(d => d.id === docId);
+      if (doc) {
+        syncCarouselLinkHref(doc, normalizedIdx);
+      }
+      syncCarouselDots(docId, normalizedIdx);
+    }
+
     function handleBannerClick(e, docId) {
       const doc = doctors.find(d => d.id === docId);
       if (!doc) return;
@@ -826,22 +886,16 @@
 
     function updateCarouselSlide(docId, banners, step) {
       if (!banners || banners.length < 2) return;
-      const imgEl = document.getElementById(`banner-${docId}`);
-      if (!imgEl) {
-        clearInterval(carouselTimers[docId]);
-        delete carouselTimers[docId];
-        return;
-      }
       const currentIdx = activeCarouselIndexes[docId] || 0;
-      const nextIdx = (currentIdx + step + banners.length) % banners.length;
-      activeCarouselIndexes[docId] = nextIdx;
-      imgEl.dataset.fallbackApplied = "false";
-      imgEl.src = banners[nextIdx];
+      setCarouselSlideIndex(docId, banners, currentIdx + step);
+    }
 
+    function goToBanner(docId, idx) {
       const doc = doctors.find(d => d.id === docId);
-      if (doc) {
-        syncCarouselLinkHref(doc, nextIdx);
-      }
+      const banners = getCardBanners(doc);
+      if (!banners || banners.length < 2) return;
+      setCarouselSlideIndex(docId, banners, idx);
+      startCarouselAutoplay(docId, banners);
     }
 
     function startCarouselAutoplay(docId, banners) {
@@ -1291,6 +1345,17 @@
         const hrefAttr = targetUrl ? `href="${targetUrl}" target="_blank" rel="noopener noreferrer"` : "";
         const linkClass = targetUrl ? "promo-carousel-link has-link" : "promo-carousel-link";
 
+        const dotsHtml = hasMultipleBanners
+          ? `
+            <div class="carousel-dots" id="dots-${doc.id}" role="tablist" aria-label="Indicadores de imagen promocional">
+              ${banners.map((_, idx) => {
+                const isActive = idx === currentBannerIdx;
+                return `<button type="button" class="carousel-dot ${isActive ? 'active' : ''}" aria-label="Ir a imagen ${idx + 1}" aria-pressed="${isActive ? 'true' : 'false'}" onclick="goToBanner('${doc.id}', ${idx})"></button>`;
+              }).join('')}
+            </div>
+          `
+          : '';
+
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
@@ -1322,8 +1387,9 @@
                   <img src="${banners[currentBannerIdx]}" id="banner-${doc.id}" alt="Imagen Promocional" onerror="handleBannerError(this, '${doc.id}')">
                 </a>
                 ${hasMultipleBanners ? `
-                  <button type="button" class="carousel-btn prev" onclick="prevBanner('${doc.id}')">&lt;</button>
-                  <button type="button" class="carousel-btn next" onclick="nextBanner('${doc.id}')">&gt;</button>
+                  <button type="button" class="carousel-btn prev" onclick="prevBanner('${doc.id}')"><</button>
+                  <button type="button" class="carousel-btn next" onclick="nextBanner('${doc.id}')">></button>
+                  ${dotsHtml}
                 ` : ''}
               </div>
             </div>
