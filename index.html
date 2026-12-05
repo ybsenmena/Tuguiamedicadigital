@@ -37,6 +37,96 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding: 12px; padding-bottom: 80px; }
 
+    /* PANTALLA DE BIENVENIDA CON LATIDO Y DESVANECIDO */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #splash-screen.splash-fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-heart-logo {
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      border-radius: 22px;
+      animation: heartbeatPulse 1.15s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .splash-app-name {
+      margin-top: 18px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: var(--primary-dark);
+      opacity: 0;
+      animation: fadeInTitle 0.85s ease 0.25s forwards;
+      will-change: opacity, transform;
+    }
+
+    @keyframes heartbeatPulse {
+      0% {
+        transform: scale(1);
+      }
+      14% {
+        transform: scale(1.14);
+      }
+      28% {
+        transform: scale(0.98);
+      }
+      42% {
+        transform: scale(1.1);
+      }
+      70% {
+        transform: scale(1);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes fadeInTitle {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-heart-logo {
+        animation: none;
+        transform: scale(1);
+      }
+      .splash-app-name {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+      #splash-screen {
+        transition: none;
+      }
+    }
+
     /* Banner de instalación amigable superior */
     #install-banner {
       display: none;
@@ -279,6 +369,12 @@
 </head>
 <body>
 
+  <!-- PANTALLA DE BIENVENIDA CON LATIDO Y DESVANECIDO -->
+  <div id="splash-screen" onclick="fadeOutSplashScreen()" aria-label="Bienvenida a TU GUIA MEDICA DIGITAL">
+    <img src="https://i.postimg.cc/fbSYL04G/icono-tu-guia-medica-digital.png" class="splash-heart-logo" alt="Logo TU GUIA MEDICA DIGITAL">
+    <div class="splash-app-name">TU GUIA MEDICA DIGITAL</div>
+  </div>
+
   <!-- BANNER SUPERIOR DE INSTALACIÓN (ACCESO DIRECTO) -->
   <div id="install-banner">
     <div class="install-banner-content">
@@ -302,7 +398,7 @@
     </div>
 
     <img src="https://i.postimg.cc/fbSYL04G/icono-tu-guia-medica-digital.png" class="header-logo app-icon-img" alt="Logo TU MEDICO DIGITAL">
-    <h2>TU GUIA MEDICA DIGITAL</h2>
+    <h2>TU MEDICO DIGITAL</h2>
     <p style="font-size: 12px; opacity: 0.9;">Directorio de Especialistas y Centros de Salud</p>
     <div class="sync-status" id="sync-status">🟢 Conectado con Google Sheets</div>
   </header>
@@ -541,6 +637,7 @@
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcsHHw64ZiFn9yEd6ltILWj__-pRwkO5kTFqK1flepas3MydpsNRVn3rzhKFKUZHhE4A/exec";
     const OTHER_SPECIALTY_VALUE = "__OTHER_SPECIALTY__";
     const CAROUSEL_INTERVAL_MS = 2500;
+    const SPLASH_VISIBLE_MS = 2100;
 
     const DEFAULT_SPECIALTIES = [
       "Alergología", "Anestesiología", "Cardiología", "Cirugía General", "Cirugía Plástica",
@@ -563,6 +660,13 @@
     let APP_PASSKEY = localStorage.getItem('app_med_passkey') || "123456789*";
     let activeCarouselIndexes = {};
     let carouselTimers = {};
+
+    function fadeOutSplashScreen() {
+      const splash = document.getElementById('splash-screen');
+      if (splash) {
+        splash.classList.add('splash-fade-out');
+      }
+    }
 
     function sanitizeUrl(url) {
       const trimmed = String(url || "").trim();
@@ -950,6 +1054,7 @@
     `;
 
     function init() {
+      setTimeout(fadeOutSplashScreen, SPLASH_VISIBLE_MS);
       registerGlobalVisit();
       populateSpecialties();
       toggleCustomSpecialtyInput();
