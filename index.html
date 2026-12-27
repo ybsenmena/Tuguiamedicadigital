@@ -4,21 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TU GUIA MEDICA DIGITAL</title>
-  
+
   <!-- Configuración PWA -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0077b6">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="TU GUIA MEDICA DIGITAL">
-  
+
   <!-- Enlaces de iconos -->
   <link id="dynamic-favicon" rel="icon" type="image/png" href="https://i.postimg.cc/fbSYL04G/icono-tu-guia-medica-digital.png">
   <link id="dynamic-apple-icon" rel="apple-touch-icon" href="https://i.postimg.cc/fbSYL04G/icono-tu-guia-medica-digital.png">
 
   <!-- QRCode.js Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  
+
   <style>
     :root {
       --primary: #0077b6;
@@ -35,7 +35,15 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 12px; padding-bottom: 80px; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      padding-bottom: 24px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
     /* PANTALLA DE BIENVENIDA CON LATIDO Y DESVANECIDO */
     #splash-screen {
@@ -81,50 +89,23 @@
     }
 
     @keyframes heartbeatPulse {
-      0% {
-        transform: scale(1);
-      }
-      14% {
-        transform: scale(1.15);
-      }
-      28% {
-        transform: scale(0.98);
-      }
-      42% {
-        transform: scale(1.11);
-      }
-      70% {
-        transform: scale(1);
-      }
-      100% {
-        transform: scale(1);
-      }
+      0% { transform: scale(1); }
+      14% { transform: scale(1.15); }
+      28% { transform: scale(0.98); }
+      42% { transform: scale(1.11); }
+      70% { transform: scale(1); }
+      100% { transform: scale(1); }
     }
 
     @keyframes fadeInTitle {
-      0% {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .splash-heart-logo {
-        animation: none;
-        transform: scale(1);
-      }
-      .splash-app-name {
-        animation: none;
-        opacity: 1;
-        transform: none;
-      }
-      #splash-screen {
-        transition: none;
-      }
+      .splash-heart-logo { animation: none; transform: scale(1); }
+      .splash-app-name { animation: none; opacity: 1; transform: none; }
+      #splash-screen { transition: none; }
     }
 
     /* Banner de instalación amigable superior */
@@ -134,7 +115,7 @@
       color: white;
       padding: 12px 16px;
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
       align-items: center;
       justify-content: space-between;
@@ -160,7 +141,7 @@
 
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: white; padding: 16px; border-radius: 12px; margin-bottom: 16px;
+      color: white; padding: 14px 16px; border-radius: 14px; margin-bottom: 12px;
       box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center;
       display: flex; flex-direction: column; align-items: center;
     }
@@ -171,13 +152,13 @@
       width: 100%;
       font-size: 11px;
       opacity: 0.95;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       padding: 0 4px;
       font-weight: 600;
     }
 
     .header-logo {
-      width: 60px; height: 60px; object-fit: cover; margin-bottom: 8px;
+      width: 56px; height: 56px; object-fit: cover; margin-bottom: 6px;
       border-radius: 14px; box-shadow: 0 3px 8px rgba(0,0,0,0.3);
     }
 
@@ -186,11 +167,11 @@
     }
 
     .search-box {
-      margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
     }
     .search-box input, .search-box select {
       flex: 1; min-width: 140px; padding: 10px 14px; border: 1px solid #cbd5e1;
-      border-radius: 8px; font-size: 14px; outline: none; background: white;
+      border-radius: 10px; font-size: 14px; outline: none; background: white;
     }
 
     .btn {
@@ -211,10 +192,121 @@
     .btn-banner-install { background: var(--cashea-yellow); color: black; font-weight: 800; }
 
     .actions-bar {
-      display: flex; gap: 8px; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+      display: flex; gap: 8px; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; align-items: center;
     }
 
-    .cards-container { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    /* CARRUSEL PUBLICITARIO PRINCIPAL (PANTALLA DE INICIO) */
+    .hero-carousel-wrapper {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-top: 2px;
+    }
+
+    .hero-carousel-container {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 290px;
+      height: calc(100vh - 300px);
+      max-height: 600px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #0f172a;
+      box-shadow: 0 8px 24px rgba(2, 62, 138, 0.16);
+      border: 1px solid rgba(203, 213, 225, 0.8);
+    }
+
+    .hero-carousel-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .hero-carousel-slide {
+      min-width: 100%;
+      height: 100%;
+      display: block;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .hero-carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(2, 62, 138, 0.58);
+      color: #ffffff;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      transition: background 0.2s ease;
+    }
+
+    .hero-carousel-btn:hover { background: rgba(2, 62, 138, 0.88); }
+    .hero-carousel-btn.prev { left: 10px; }
+    .hero-carousel-btn.next { right: 10px; }
+
+    .hero-carousel-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 5px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(3px);
+    }
+
+    .hero-carousel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .hero-carousel-dot.active {
+      width: 20px;
+      background: #ffffff;
+    }
+
+    @media (min-width: 768px) {
+      .hero-carousel-container {
+        border-radius: 24px;
+        height: calc(100vh - 280px);
+        min-height: 380px;
+      }
+    }
+
+    /* TARJETAS DE MÉDICOS (OCULTAS EN INICIO, VISIBLES AL BUSCAR) */
+    .cards-container {
+      display: none;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
 
     .card {
       background: var(--card-bg); border-radius: 14px; padding: 16px;
@@ -223,9 +315,7 @@
       position: relative; overflow: hidden;
     }
 
-    .card-top-section {
-      display: flex; gap: 12px; align-items: center; margin-bottom: 10px;
-    }
+    .card-top-section { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
 
     .doc-avatar {
       width: 70px; height: 70px; border-radius: 50%; object-fit: cover;
@@ -245,26 +335,15 @@
     }
     .card-subtitle:hover { color: var(--primary); }
 
-    .promo-carousel-container {
-      display: flex; justify-content: center; margin: 12px 0;
-    }
+    .promo-carousel-container { display: flex; justify-content: center; margin: 12px 0; }
     .promo-carousel-box {
       width: 300px; height: 150px; border-radius: 14px; overflow: hidden;
       position: relative; border: 1px solid #cbd5e1;
       background: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.12);
     }
-    .promo-carousel-link {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: default;
-    }
-    .promo-carousel-link.has-link {
-      cursor: pointer;
-    }
-    .promo-carousel-box img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .promo-carousel-link { display: block; width: 100%; height: 100%; cursor: default; }
+    .promo-carousel-link.has-link { cursor: pointer; }
+    .promo-carousel-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .carousel-btn {
       position: absolute; top: 50%; transform: translateY(-50%);
       background: rgba(0,0,0,0.6); color: white; border: none;
@@ -274,38 +353,21 @@
     .carousel-btn.next { right: 4px; }
 
     .carousel-dots {
-      position: absolute;
-      bottom: 7px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      z-index: 3;
-      background: rgba(15, 23, 42, 0.45);
-      padding: 4px 7px;
-      border-radius: 999px;
-      backdrop-filter: blur(2px);
+      position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 5px; z-index: 3;
+      background: rgba(15, 23, 42, 0.45); padding: 4px 7px;
+      border-radius: 999px; backdrop-filter: blur(2px);
     }
     .carousel-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      border: none;
-      padding: 0;
-      background: rgba(255, 255, 255, 0.55);
-      cursor: pointer;
+      width: 7px; height: 7px; border-radius: 999px; border: none; padding: 0;
+      background: rgba(255, 255, 255, 0.55); cursor: pointer;
       transition: width 0.2s ease, background-color 0.2s ease;
     }
-    .carousel-dot.active {
-      width: 16px;
-      background: #ffffff;
-    }
+    .carousel-dot.active { width: 16px; background: #ffffff; }
 
     .badge-container { display: flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
     .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; display: inline-flex; align-items: center; gap: 4px; }
     .badge-insurance { background: #e3f2fd; color: #0d47a1; }
-    
     .badge-cashea {
       background: var(--cashea-yellow); color: #000000; font-weight: 800;
       border: 1px solid #eab308; padding: 3px 8px; border-radius: 6px;
@@ -336,19 +398,11 @@
     .form-row .form-group { flex: 1; }
 
     .custom-specialty-box {
-      display: none;
-      margin-top: 8px;
-      padding: 10px;
-      background: #f8fafc;
-      border: 1px dashed var(--primary);
-      border-radius: 8px;
+      display: none; margin-top: 8px; padding: 10px;
+      background: #f8fafc; border: 1px dashed var(--primary); border-radius: 8px;
     }
     .custom-specialty-box.active { display: block; }
-    .custom-specialty-hint {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
+    .custom-specialty-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
 
     .profile-hero {
       display: flex; gap: 14px; align-items: center; margin-bottom: 14px;
@@ -362,12 +416,8 @@
       margin-bottom: 14px; background: #f8fafc; padding: 12px;
       border-radius: 10px; border: 1px solid var(--border);
     }
-    .profile-section h4 {
-      font-size: 13px; color: var(--primary-dark); margin-bottom: 6px;
-    }
-    .profile-section p {
-      font-size: 13px; color: var(--text); line-height: 1.5; white-space: pre-line;
-    }
+    .profile-section h4 { font-size: 13px; color: var(--primary-dark); margin-bottom: 6px; }
+    .profile-section p { font-size: 13px; color: var(--text); line-height: 1.5; white-space: pre-line; }
     .profile-gallery {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
       gap: 8px; margin-top: 8px;
@@ -378,7 +428,7 @@
     }
 
     .rating-stars { color: #f59e0b; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-    .comments-list, .history-list, .metrics-list, .admin-doctors-list {
+    .comments-list, .history-list, .metrics-list, .admin-doctors-list, .admin-banners-list {
       font-size: 12px; max-height: 240px; overflow-y: auto; margin-bottom: 10px;
     }
     .comment-item, .history-item, .metric-item {
@@ -392,19 +442,31 @@
     }
     .admin-doc-actions { display: flex; gap: 6px; }
     .admin-grid { display: grid; gap: 8px; grid-template-columns: 1fr; margin-bottom: 16px; }
-    
+
+    .admin-banner-item {
+      background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px; border-radius: 8px;
+      margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+    }
+    .admin-banner-item img {
+      width: 72px; height: 42px; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: #0f172a;
+    }
+    .admin-banner-info {
+      flex: 1; min-width: 0; font-size: 11px; color: var(--text-muted);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
     #qrcode-container { display: flex; justify-content: center; margin: 16px 0; }
   </style>
 </head>
 <body>
 
-  <!-- PANTALLA DE BIENVENIDA CON LATIDO Y DESVANECIDO -->
+  <!-- PANTALLA DE BIENVENIDA -->
   <div id="splash-screen" onclick="fadeOutSplashScreen()" aria-label="Bienvenida a TU GUIA MEDICA DIGITAL">
     <img src="https://i.postimg.cc/fbSYL04G/icono-tu-guia-medica-digital.png" class="splash-heart-logo" alt="Logo TU GUIA MEDICA DIGITAL">
     <div class="splash-app-name">TU GUIA MEDICA DIGITAL</div>
   </div>
 
-  <!-- BANNER SUPERIOR DE INSTALACIÓN (ACCESO DIRECTO) -->
+  <!-- BANNER SUPERIOR DE INSTALACIÓN -->
   <div id="install-banner">
     <div class="install-banner-content">
       <img src="https://i.postimg.cc/fbSYL04G/icono-tu-guia-medica-digital.png" class="app-icon-img" alt="Icono TU MEDICO DIGITAL">
@@ -420,7 +482,6 @@
   </div>
 
   <header>
-    <!-- Barra superior integrada: Esquina izquierda (Descargas) y Esquina derecha (Visitas) -->
     <div class="header-stats-bar">
       <span>📥 Descargas: <strong id="downloads-count">0</strong></span>
       <span>👁️ Visitas: <strong id="visits-count">0</strong></span>
@@ -442,8 +503,20 @@
     <select id="filter-specialty" onchange="renderDoctors()">
       <option value="">Todas las Especialidades</option>
     </select>
+    <button type="button" class="btn btn-secondary btn-sm" id="btn-back-home" style="display:none;" onclick="clearSearchAndShowHero()">🏠 Inicio</button>
   </div>
 
+  <!-- CARRUSEL PUBLICITARIO PRINCIPAL (PANTALLA DE INICIO) -->
+  <section id="hero-carousel-section" class="hero-carousel-wrapper" aria-label="Publicidad destacada">
+    <div class="hero-carousel-container">
+      <div id="hero-carousel-track" class="hero-carousel-track"></div>
+      <button type="button" class="hero-carousel-btn prev" onclick="moveHeroSlide(-1)" aria-label="Anterior">&#10094;</button>
+      <button type="button" class="hero-carousel-btn next" onclick="moveHeroSlide(1)" aria-label="Siguiente">&#10095;</button>
+      <div id="hero-carousel-dots" class="hero-carousel-dots"></div>
+    </div>
+  </section>
+
+  <!-- CONTENEDOR DE TARJETAS DE MÉDICOS -->
   <div class="cards-container" id="doctors-container"></div>
 
   <!-- MODAL FICHA PERSONALIZADA -->
@@ -464,7 +537,7 @@
         <h3>🔐 Panel de Administración</h3>
         <button type="button" class="modal-close" onclick="closeModal('modal-admin')">×</button>
       </div>
-      
+
       <div class="admin-grid">
         <button type="button" class="btn btn-primary" onclick="closeModal('modal-admin'); openNewDoctorModal()">+ Agregar Nuevo Registro Médico</button>
         <button type="button" class="btn btn-primary" onclick="closeModal('modal-admin'); openMetricsModal()">📊 Métricas de Consultas</button>
@@ -472,6 +545,19 @@
         <button type="button" class="btn btn-secondary" onclick="closeModal('modal-admin'); exportData()">📥 Exportar Base de Datos (JSON)</button>
         <button type="button" class="btn btn-secondary" onclick="closeModal('modal-admin'); changePasskey()">🔑 Cambiar Clave de Acceso</button>
       </div>
+
+      <!-- GESTIÓN DEL CARRUSEL PUBLICITARIO PRINCIPAL -->
+      <hr style="margin: 14px 0; border: 0; border-top: 1px solid #e2e8f0;">
+      <h4 style="font-size: 14px; color: var(--primary-dark); margin-bottom: 6px;">📢 Banners del Carrusel Principal (Inicio):</h4>
+      <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">Pega la URL de la imagen (ej. Postimages) y un enlace opcional (WhatsApp o web de la clínica). Se sincroniza con Google Sheets.</p>
+      <div class="form-group">
+        <input type="url" id="hero-banner-img-input" placeholder="URL de la imagen del banner (https://...)">
+      </div>
+      <div class="form-group">
+        <input type="url" id="hero-banner-link-input" placeholder="Enlace o WhatsApp al tocar (opcional)">
+      </div>
+      <button type="button" class="btn btn-success btn-sm" style="width:100%; margin-bottom:10px;" onclick="addHomeBanner()">+ Agregar Banner al Carrusel Principal</button>
+      <div class="admin-banners-list" id="admin-home-banners-container"></div>
 
       <hr style="margin: 14px 0; border: 0; border-top: 1px solid #e2e8f0;">
       <h4 style="font-size: 14px; color: var(--primary-dark); margin-bottom: 10px;">Gestión de Médicos Registrados:</h4>
@@ -587,7 +673,7 @@
     </div>
   </div>
 
-  <!-- MODAL REVIEWS (PÚBLICO) -->
+  <!-- MODAL REVIEWS -->
   <div class="modal" id="modal-reviews">
     <div class="modal-content">
       <div class="modal-header">
@@ -618,7 +704,7 @@
     </div>
   </div>
 
-  <!-- MODAL HISTORY / CONSULTAS -->
+  <!-- MODAL HISTORY -->
   <div class="modal" id="modal-history">
     <div class="modal-content">
       <div class="modal-header">
@@ -666,13 +752,15 @@
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcsHHw64ZiFn9yEd6ltILWj__-pRwkO5kTFqK1flepas3MydpsNRVn3rzhKFKUZHhE4A/exec";
     const OTHER_SPECIALTY_VALUE = "__OTHER_SPECIALTY__";
     const CAROUSEL_INTERVAL_MS = 2500;
+    const HERO_CAROUSEL_INTERVAL_MS = 4500;
     const SPLASH_VISIBLE_MS = 3100;
+    const HOME_BANNERS_STORAGE_KEY = "app_med_home_banners";
 
     const DEFAULT_SPECIALTIES = [
       "Alergología", "Anestesiología", "Cardiología", "Cirugía General", "Cirugía Plástica",
       "Dermatología", "Emergenciología", "Endocrinología", "Fisioterapia / Rehabilitación",
       "Gastroenterología", "Ginecología y Obstetricia", "Hematología", "Infectología",
-      "Laboratorio Clínico", "Medicina General", "Medicina Interna", "Nefrología", 
+      "Laboratorio Clínico", "Medicina General", "Medicina Interna", "Nefrología",
       "Neumonología", "Neurología", "Nutrición y Dietética", "Odontología", "Oftalmología",
       "Oncología", "Otorrinolaringología", "Pediatría", "Psiquiatría / Psicología",
       "Radiología / Imágenes", "Traumatología y Ortopedia", "Urología"
@@ -683,18 +771,30 @@
       "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&auto=format&fit=crop&q=80",
       "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&auto=format&fit=crop&q=80"
     ];
+    const DEFAULT_HOME_BANNERS = [
+      { img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1200&auto=format&fit=crop&q=80", link: "" },
+      { img: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop&q=80", link: "" }
+    ];
+
+    const CASHEA_SVG = `
+      <svg class="cashea-svg-icon" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M250 50C180 50 110 120 110 250C110 380 180 450 250 450C320 450 380 390 380 320H280C280 340 265 350 250 350C195 350 190 290 190 250C190 210 195 150 250 150C265 150 280 160 280 180H380C380 110 320 50 250 50Z" fill="black"/>
+      </svg>
+    `;
 
     let doctors = JSON.parse(localStorage.getItem('app_med_doctors')) || [];
     let customSpecialties = JSON.parse(localStorage.getItem('app_med_custom_specialties')) || [];
+    let homeBanners = JSON.parse(localStorage.getItem(HOME_BANNERS_STORAGE_KEY)) || DEFAULT_HOME_BANNERS.slice();
     let APP_PASSKEY = localStorage.getItem('app_med_passkey') || "123456789*";
+
     let activeCarouselIndexes = {};
     let carouselTimers = {};
+    let heroSlideIndex = 0;
+    let heroCarouselTimer = null;
 
     function fadeOutSplashScreen() {
       const splash = document.getElementById('splash-screen');
-      if (splash) {
-        splash.classList.add('splash-fade-out');
-      }
+      if (splash) splash.classList.add('splash-fade-out');
     }
 
     function sanitizeUrl(url) {
@@ -721,10 +821,179 @@
       return [];
     }
 
+    function normalizeHomeBanners(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList
+        .map(item => {
+          if (typeof item === "string") {
+            const img = sanitizeUrl(item);
+            return img ? { img, link: "" } : null;
+          }
+          if (item && typeof item === "object") {
+            const img = sanitizeUrl(item.img || item.url || item.image || "");
+            const link = sanitizeUrl(item.link || item.href || item.whatsapp || "");
+            return img ? { img, link } : null;
+          }
+          return null;
+        })
+        .filter(Boolean);
+    }
+
+    function saveHomeBannersLocal() {
+      localStorage.setItem(HOME_BANNERS_STORAGE_KEY, JSON.stringify(homeBanners));
+    }
+
+    function getActiveHomeBanners() {
+      const cleaned = normalizeHomeBanners(homeBanners);
+      return cleaned.length > 0 ? cleaned : DEFAULT_HOME_BANNERS;
+    }
+
+    function isSearchActive() {
+      const searchVal = (document.getElementById('search-input')?.value || "").trim();
+      const specVal = (document.getElementById('filter-specialty')?.value || "").trim();
+      return searchVal.length > 0 || specVal.length > 0;
+    }
+
+    function updateHomeSectionsVisibility() {
+      const searching = isSearchActive();
+      const heroSection = document.getElementById('hero-carousel-section');
+      const doctorsContainer = document.getElementById('doctors-container');
+      const backBtn = document.getElementById('btn-back-home');
+
+      if (heroSection) heroSection.style.display = searching ? 'none' : 'flex';
+      if (doctorsContainer) doctorsContainer.style.display = searching ? 'grid' : 'none';
+      if (backBtn) backBtn.style.display = searching ? 'inline-flex' : 'none';
+
+      if (searching) stopHeroAutoplay();
+      else startHeroAutoplay();
+    }
+
+    function clearSearchAndShowHero() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-specialty').value = '';
+      renderDoctors();
+    }
+
+    function renderHeroCarousel() {
+      const track = document.getElementById('hero-carousel-track');
+      const dotsWrap = document.getElementById('hero-carousel-dots');
+      if (!track || !dotsWrap) return;
+
+      const list = getActiveHomeBanners();
+      if (heroSlideIndex >= list.length) heroSlideIndex = 0;
+
+      track.innerHTML = list.map((b, idx) => {
+        const openTag = b.link
+          ? `<a class="hero-carousel-slide" href="${b.link}" target="_blank" rel="noopener noreferrer">`
+          : `<div class="hero-carousel-slide">`;
+        const closeTag = b.link ? `</a>` : `</div>`;
+        return `${openTag}<img src="${b.img}" alt="Banner publicitario ${idx + 1}" onerror="this.onerror=null;this.src='${DEFAULT_HOME_BANNERS[0].img}';">${closeTag}`;
+      }).join('');
+
+      dotsWrap.innerHTML = list.length > 1
+        ? list.map((_, idx) => `<button type="button" class="hero-carousel-dot ${idx === heroSlideIndex ? 'active' : ''}" onclick="goToHeroSlide(${idx})" aria-label="Ir a banner ${idx + 1}"></button>`).join('')
+        : '';
+
+      updateHeroSlidePosition();
+      renderAdminHomeBanners();
+      startHeroAutoplay();
+    }
+
+    function updateHeroSlidePosition() {
+      const track = document.getElementById('hero-carousel-track');
+      const dots = document.querySelectorAll('#hero-carousel-dots .hero-carousel-dot');
+      if (!track) return;
+      track.style.transform = `translateX(-${heroSlideIndex * 100}%)`;
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === heroSlideIndex));
+    }
+
+    function moveHeroSlide(step) {
+      const list = getActiveHomeBanners();
+      if (list.length < 2) return;
+      heroSlideIndex = ((heroSlideIndex + step) % list.length + list.length) % list.length;
+      updateHeroSlidePosition();
+      startHeroAutoplay();
+    }
+
+    function goToHeroSlide(idx) {
+      const list = getActiveHomeBanners();
+      if (list.length < 2) return;
+      heroSlideIndex = ((idx % list.length) + list.length) % list.length;
+      updateHeroSlidePosition();
+      startHeroAutoplay();
+    }
+
+    function stopHeroAutoplay() {
+      if (heroCarouselTimer) {
+        clearInterval(heroCarouselTimer);
+        heroCarouselTimer = null;
+      }
+    }
+
+    function startHeroAutoplay() {
+      stopHeroAutoplay();
+      if (isSearchActive()) return;
+      const list = getActiveHomeBanners();
+      if (list.length < 2) return;
+      heroCarouselTimer = setInterval(() => moveHeroSlide(1), HERO_CAROUSEL_INTERVAL_MS);
+    }
+
+    function renderAdminHomeBanners() {
+      const container = document.getElementById('admin-home-banners-container');
+      if (!container) return;
+
+      if (!homeBanners.length) {
+        container.innerHTML = `<p style="text-align:center; color:#888; padding:8px;">No hay banners personalizados cargados (se muestran los predeterminados).</p>`;
+        return;
+      }
+
+      container.innerHTML = homeBanners.map((b, idx) => `
+        <div class="admin-banner-item">
+          <img src="${b.img}" alt="Miniatura banner ${idx + 1}" onerror="this.onerror=null;this.src='${DEFAULT_HOME_BANNERS[0].img}';">
+          <div class="admin-banner-info">
+            <strong>Banner ${idx + 1}</strong><br>
+            <span>${b.img}</span>
+            ${b.link ? `<br><span>🔗 ${b.link}</span>` : ''}
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteHomeBanner(${idx})">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    async function addHomeBanner() {
+      const imgInput = document.getElementById('hero-banner-img-input');
+      const linkInput = document.getElementById('hero-banner-link-input');
+      const cleanImg = sanitizeUrl(imgInput?.value || '');
+      const cleanLink = sanitizeUrl(linkInput?.value || '');
+
+      if (!cleanImg) {
+        alert("Ingresa una URL válida para la imagen del banner (ej. https://i.postimg.cc/...).");
+        imgInput?.focus();
+        return;
+      }
+
+      homeBanners.push({ img: cleanImg, link: cleanLink });
+      saveHomeBannersLocal();
+      if (imgInput) imgInput.value = '';
+      if (linkInput) linkInput.value = '';
+
+      heroSlideIndex = homeBanners.length - 1;
+      renderHeroCarousel();
+      await syncToGoogleSheets();
+    }
+
+    async function deleteHomeBanner(index) {
+      if (!confirm("¿Eliminar este banner del carrusel principal?")) return;
+      homeBanners.splice(index, 1);
+      saveHomeBannersLocal();
+      heroSlideIndex = 0;
+      renderHeroCarousel();
+      await syncToGoogleSheets();
+    }
+
     function openProfileModal(docId) {
       const doc = doctors.find(d => d.id === docId);
       if (!doc) return;
-
       trackQuery(docId);
 
       const photoUrl = doc.photo && doc.photo.trim() !== "" ? doc.photo : DEFAULT_AVATAR;
@@ -733,28 +1002,12 @@
       const gallery = parseCommaList(doc.profilePhotos);
 
       const galleryHtml = gallery.length > 0
-        ? `
-          <div class="profile-section">
-            <h4>🖼️ Galería de la Ficha</h4>
-            <div class="profile-gallery">
-              ${gallery.map(url => `<img src="${url}" alt="Foto de ficha ${doc.name}" onerror="this.onerror=null;this.src='${DEFAULT_BANNERS[0]}';">`).join('')}
-            </div>
-          </div>
-        `
+        ? `<div class="profile-section"><h4>🖼️ Galería de la Ficha</h4><div class="profile-gallery">${gallery.map(url => `<img src="${url}" alt="Foto de ficha ${doc.name}" onerror="this.onerror=null;this.src='${DEFAULT_BANNERS[0]}';">`).join('')}</div></div>`
         : '';
 
-      const bioHtml = doc.bio
-        ? `<div class="profile-section"><h4>👨‍⚕️ Perfil Profesional</h4><p>${doc.bio}</p></div>`
-        : '';
-
-      const servicesHtml = doc.services
-        ? `<div class="profile-section"><h4>🩺 Servicios y Procedimientos</h4><p>${doc.services}</p></div>`
-        : '';
-
-      const extraInfoHtml = doc.extraInfo
-        ? `<div class="profile-section"><h4>ℹ️ Información Adicional</h4><p>${doc.extraInfo}</p></div>`
-        : '';
-
+      const bioHtml = doc.bio ? `<div class="profile-section"><h4>👨‍⚕️ Perfil Profesional</h4><p>${doc.bio}</p></div>` : '';
+      const servicesHtml = doc.services ? `<div class="profile-section"><h4>🩺 Servicios y Procedimientos</h4><p>${doc.services}</p></div>` : '';
+      const extraInfoHtml = doc.extraInfo ? `<div class="profile-section"><h4>ℹ️ Información Adicional</h4><p>${doc.extraInfo}</p></div>` : '';
       const cleanPhone = String(doc.phone || "").replace(/[^0-9]/g, "");
 
       document.getElementById('profile-detail-body').innerHTML = `
@@ -766,24 +1019,15 @@
             <div class="rating-stars">${starsText}</div>
           </div>
         </div>
-
         <div class="badge-container" style="margin-bottom:12px;">
           ${doc.insurance ? `<span class="badge badge-insurance">Acepta Seguro</span>` : ''}
           ${doc.cashea ? `<span class="badge badge-cashea">${CASHEA_SVG} Cashea</span>` : ''}
         </div>
-
         <div class="profile-section">
           <h4>📍 Atención y Ubicación</h4>
-          <p><strong>Centro:</strong> ${doc.clinic || 'No especificada'}
-<strong>Horario:</strong> ${doc.schedule || 'Consultar'}
-<strong>Dirección:</strong> ${doc.address || 'No registrada'}${doc.notes ? `\n<strong>Nota:</strong> ${doc.notes}` : ''}</p>
+          <p><strong>Centro:</strong> ${doc.clinic || 'No especificada'}\n<strong>Horario:</strong> ${doc.schedule || 'Consultar'}\n<strong>Dirección:</strong> ${doc.address || 'No registrada'}${doc.notes ? `\n<strong>Nota:</strong> ${doc.notes}` : ''}</p>
         </div>
-
-        ${bioHtml}
-        ${servicesHtml}
-        ${extraInfoHtml}
-        ${galleryHtml}
-
+        ${bioHtml}${servicesHtml}${extraInfoHtml}${galleryHtml}
         <div class="card-buttons" style="margin-top:12px;">
           <a href="https://wa.me/${cleanPhone}?text=Hola%20${encodeURIComponent(doc.name)},%20vi%20su%20ficha%20en%20Tu%20Guía%20Médica%20Digital%20y%20quisiera%20solicitar%20información." target="_blank" class="btn btn-success btn-sm">WhatsApp</a>
           <a href="tel:${doc.phone}" class="btn btn-call btn-sm">Llamar</a>
@@ -791,43 +1035,31 @@
         </div>
         <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="closeModal('modal-profile'); openReviewsModal('${doc.id}')">⭐ Ver / Dejar Opiniones</button>
       `;
-
       openModal('modal-profile');
     }
 
     function getCardBanners(doc) {
-      const cleaned = Array.isArray(doc && doc.banners)
-        ? doc.banners.map(b => String(b || "").trim()).filter(b => b.length > 0)
-        : [];
+      const cleaned = Array.isArray(doc && doc.banners) ? doc.banners.map(b => String(b || "").trim()).filter(Boolean) : [];
       return cleaned.length > 0 ? cleaned : DEFAULT_BANNERS;
     }
 
     function getBannerLinkForIndex(doc, idx) {
-      const links = Array.isArray(doc && doc.bannerLinks)
-        ? doc.bannerLinks.map(l => sanitizeUrl(l))
-        : [];
-      if (links.length === 0) return "";
-      return links[idx % links.length] || "";
+      const links = Array.isArray(doc && doc.bannerLinks) ? doc.bannerLinks.map(l => sanitizeUrl(l)) : [];
+      return links.length ? (links[idx % links.length] || "") : "";
     }
 
     function syncCarouselLinkHref(doc, idx) {
       const linkEl = document.getElementById(`banner-link-${doc.id}`);
       if (!linkEl) return;
       const targetUrl = getBannerLinkForIndex(doc, idx);
-      if (targetUrl) {
-        linkEl.href = targetUrl;
-        linkEl.classList.add("has-link");
-      } else {
-        linkEl.removeAttribute("href");
-        linkEl.classList.remove("has-link");
-      }
+      if (targetUrl) { linkEl.href = targetUrl; linkEl.classList.add("has-link"); }
+      else { linkEl.removeAttribute("href"); linkEl.classList.remove("has-link"); }
     }
 
     function syncCarouselDots(docId, activeIdx) {
       const dotsWrap = document.getElementById(`dots-${docId}`);
       if (!dotsWrap) return;
-      const dotButtons = dotsWrap.querySelectorAll('.carousel-dot');
-      dotButtons.forEach((btn, i) => {
+      dotsWrap.querySelectorAll('.carousel-dot').forEach((btn, i) => {
         const isActive = i === activeIdx;
         btn.classList.toggle('active', isActive);
         btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
@@ -837,20 +1069,13 @@
     function setCarouselSlideIndex(docId, banners, targetIdx) {
       if (!banners || banners.length < 2) return;
       const imgEl = document.getElementById(`banner-${docId}`);
-      if (!imgEl) {
-        clearInterval(carouselTimers[docId]);
-        delete carouselTimers[docId];
-        return;
-      }
+      if (!imgEl) { clearInterval(carouselTimers[docId]); delete carouselTimers[docId]; return; }
       const normalizedIdx = ((targetIdx % banners.length) + banners.length) % banners.length;
       activeCarouselIndexes[docId] = normalizedIdx;
       imgEl.dataset.fallbackApplied = "false";
       imgEl.src = banners[normalizedIdx];
-
       const doc = doctors.find(d => d.id === docId);
-      if (doc) {
-        syncCarouselLinkHref(doc, normalizedIdx);
-      }
+      if (doc) syncCarouselLinkHref(doc, normalizedIdx);
       syncCarouselDots(docId, normalizedIdx);
     }
 
@@ -858,36 +1083,26 @@
       const doc = doctors.find(d => d.id === docId);
       if (!doc) return;
       const banners = getCardBanners(doc);
-      const currentIdx = (activeCarouselIndexes[docId] || 0) % banners.length;
-      const targetUrl = getBannerLinkForIndex(doc, currentIdx);
-      if (!targetUrl) {
-        e.preventDefault();
-        return;
-      }
+      const targetUrl = getBannerLinkForIndex(doc, (activeCarouselIndexes[docId] || 0) % banners.length);
+      if (!targetUrl) { e.preventDefault(); return; }
       trackQuery(docId);
     }
 
-    function handleBannerError(imgEl, docId) {
+    function handleBannerError(imgEl) {
       if (!imgEl) return;
       const fallback = DEFAULT_BANNERS[0];
-      if (imgEl.dataset.fallbackApplied === "true" || imgEl.src === fallback) {
-        return;
-      }
+      if (imgEl.dataset.fallbackApplied === "true" || imgEl.src === fallback) return;
       imgEl.dataset.fallbackApplied = "true";
       imgEl.src = fallback;
     }
 
     function clearAllCarouselTimers() {
-      Object.keys(carouselTimers).forEach(docId => {
-        clearInterval(carouselTimers[docId]);
-        delete carouselTimers[docId];
-      });
+      Object.keys(carouselTimers).forEach(docId => { clearInterval(carouselTimers[docId]); delete carouselTimers[docId]; });
     }
 
     function updateCarouselSlide(docId, banners, step) {
       if (!banners || banners.length < 2) return;
-      const currentIdx = activeCarouselIndexes[docId] || 0;
-      setCarouselSlideIndex(docId, banners, currentIdx + step);
+      setCarouselSlideIndex(docId, banners, (activeCarouselIndexes[docId] || 0) + step);
     }
 
     function goToBanner(docId, idx) {
@@ -899,56 +1114,37 @@
     }
 
     function startCarouselAutoplay(docId, banners) {
-      if (carouselTimers[docId]) {
-        clearInterval(carouselTimers[docId]);
-        delete carouselTimers[docId];
-      }
+      if (carouselTimers[docId]) { clearInterval(carouselTimers[docId]); delete carouselTimers[docId]; }
       if (!banners || banners.length < 2) return;
-
-      carouselTimers[docId] = setInterval(() => {
-        updateCarouselSlide(docId, banners, 1);
-      }, CAROUSEL_INTERVAL_MS);
+      carouselTimers[docId] = setInterval(() => updateCarouselSlide(docId, banners, 1), CAROUSEL_INTERVAL_MS);
     }
 
     function normalizeText(str) {
-      return String(str || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .trim();
+      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     }
 
     function mergeSpecialties(incomingList = []) {
       const merged = [...DEFAULT_SPECIALTIES];
       const seen = new Set(merged.map(s => normalizeText(s)));
       const newCustoms = [];
-
-      const sources = [...customSpecialties, ...incomingList, ...doctors.map(d => d.specialty)];
-      sources.forEach(sp => {
+      [...customSpecialties, ...incomingList, ...doctors.map(d => d.specialty)].forEach(sp => {
         const clean = String(sp || "").trim();
         const key = normalizeText(clean);
         if (clean && !seen.has(key)) {
           seen.add(key);
           merged.push(clean);
-          if (!DEFAULT_SPECIALTIES.some(def => normalizeText(def) === key)) {
-            newCustoms.push(clean);
-          }
+          if (!DEFAULT_SPECIALTIES.some(def => normalizeText(def) === key)) newCustoms.push(clean);
         }
       });
-
       customSpecialties = newCustoms.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
       localStorage.setItem('app_med_custom_specialties', JSON.stringify(customSpecialties));
       return merged.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
     }
 
-    function getAllSpecialties() {
-      return mergeSpecialties([]);
-    }
-
+    function getAllSpecialties() { return mergeSpecialties([]); }
     function findExistingSpecialty(inputName) {
       const target = normalizeText(inputName);
-      if (!target) return null;
-      return getAllSpecialties().find(sp => normalizeText(sp) === target) || null;
+      return target ? (getAllSpecialties().find(sp => normalizeText(sp) === target) || null) : null;
     }
 
     function addCustomSpecialtyIfMissing(specialtyName) {
@@ -956,7 +1152,6 @@
       if (!clean) return "";
       const existing = findExistingSpecialty(clean);
       if (existing) return existing;
-
       customSpecialties.push(clean);
       localStorage.setItem('app_med_custom_specialties', JSON.stringify(customSpecialties));
       populateSpecialties(clean);
@@ -979,25 +1174,17 @@
       });
 
       formSelect.innerHTML += `<option value="${OTHER_SPECIALTY_VALUE}">➕ Otra especialidad (no está en la lista)</option>`;
-
-      if (currentFilter && allSp.some(sp => normalizeText(sp) === normalizeText(currentFilter))) {
-        filterSelect.value = currentFilter;
-      }
+      if (currentFilter && allSp.some(sp => normalizeText(sp) === normalizeText(currentFilter))) filterSelect.value = currentFilter;
     }
 
     function toggleCustomSpecialtyInput() {
       const selectEl = document.getElementById('doc-specialty');
       const wrapperEl = document.getElementById('custom-specialty-wrapper');
       const customInput = document.getElementById('doc-custom-specialty');
-
       if (selectEl.value === OTHER_SPECIALTY_VALUE) {
-        wrapperEl.classList.add('active');
-        customInput.required = true;
-        customInput.focus();
+        wrapperEl.classList.add('active'); customInput.required = true; customInput.focus();
       } else {
-        wrapperEl.classList.remove('active');
-        customInput.required = false;
-        customInput.value = '';
+        wrapperEl.classList.remove('active'); customInput.required = false; customInput.value = '';
       }
     }
 
@@ -1010,11 +1197,8 @@
       openModal('modal-doctor');
     }
 
-    // --- CONTADORES GLOBALES EN GOOGLE SHEETS ---
     async function registerGlobalVisit() {
-      const alreadyVisited = sessionStorage.getItem('app_med_session_visited');
-      const action = alreadyVisited ? 'getStats' : 'addVisit';
-      
+      const action = sessionStorage.getItem('app_med_session_visited') ? 'getStats' : 'addVisit';
       try {
         const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=${action}`);
         const data = await res.json();
@@ -1023,27 +1207,19 @@
           document.getElementById('downloads-count').innerText = data.descargas;
           sessionStorage.setItem('app_med_session_visited', 'true');
         }
-      } catch (err) {
-        console.warn("No se pudieron cargar las estadísticas globales:", err);
-      }
+      } catch (err) {}
     }
 
     async function registerGlobalDownload() {
       try {
         const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=addDownload`);
         const data = await res.json();
-        if (data && typeof data.descargas !== 'undefined') {
-          document.getElementById('downloads-count').innerText = data.descargas;
-        }
-      } catch (err) {
-        console.warn("No se pudo registrar la descarga global:", err);
-      }
+        if (data && typeof data.descargas !== 'undefined') document.getElementById('downloads-count').innerText = data.descargas;
+      } catch (err) {}
     }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
 
     let deferredPrompt = null;
@@ -1052,67 +1228,31 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      if (installBanner) {
-        installBanner.style.display = 'flex';
-      }
+      if (installBanner) installBanner.style.display = 'flex';
     });
 
-    window.addEventListener('appinstalled', () => {
-      registerGlobalDownload();
-      closeInstallBanner();
-    });
+    window.addEventListener('appinstalled', () => { registerGlobalDownload(); closeInstallBanner(); });
 
-    if (!window.matchMedia('(display-mode: standalone)').matches && !window.navigator.standalone) {
-      if (installBanner) {
-        installBanner.style.display = 'flex';
-      }
+    if (!window.matchMedia('(display-mode: standalone)').matches && !window.navigator.standalone && installBanner) {
+      installBanner.style.display = 'flex';
     }
 
-    function closeInstallBanner() {
-      if (installBanner) {
-        installBanner.style.display = 'none';
-      }
-    }
+    function closeInstallBanner() { if (installBanner) installBanner.style.display = 'none'; }
 
     async function triggerInstallApp() {
       registerGlobalDownload();
-
       if (deferredPrompt) {
-        try {
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-        } catch (err) {
-          console.log(err);
-        }
+        try { deferredPrompt.prompt(); await deferredPrompt.userChoice; } catch (err) {}
         deferredPrompt = null;
         closeInstallBanner();
       } else {
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        if (isIOS) {
-          alert("Para agregar el acceso directo en iPhone/iPad:\n1. Toca el botón Compartir (el cuadrado con la flecha hacia arriba) en la barra inferior de Safari.\n2. Selecciona 'Agregar a inicio'.");
-        } else {
-          alert("Para instalar el acceso directo en tu dispositivo:\nAbre el menú de opciones de tu navegador (los tres puntos ⋮ en la esquina superior derecha) y selecciona 'Instalar aplicación' o 'Agregar a la pantalla principal'.");
-        }
+        alert(isIOS
+          ? "En iPhone/iPad: toca Compartir y luego 'Agregar a inicio'."
+          : "Abre el menú del navegador (⋮) y selecciona 'Instalar aplicación' o 'Agregar a la pantalla principal'."
+        );
         closeInstallBanner();
       }
-    }
-
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-      closeInstallBanner();
-    }
-
-    const CASHEA_SVG = `
-      <svg class="cashea-svg-icon" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M250 50C180 50 110 120 110 250C110 380 180 450 250 450C320 450 380 390 380 320H280C280 340 265 350 250 350C195 350 190 290 190 250C190 210 195 150 250 150C265 150 280 160 280 180H380C380 110 320 50 250 50Z" fill="black"/>
-      </svg>
-    `;
-
-    function init() {
-      setTimeout(fadeOutSplashScreen, SPLASH_VISIBLE_MS);
-      registerGlobalVisit();
-      populateSpecialties();
-      toggleCustomSpecialtyInput();
-      fetchFromGoogleSheets();
     }
 
     async function fetchFromGoogleSheets() {
@@ -1124,6 +1264,7 @@
 
         const rawDoctors = Array.isArray(payload) ? payload : (Array.isArray(payload.doctors) ? payload.doctors : []);
         const sheetSpecialties = (!Array.isArray(payload) && Array.isArray(payload.specialties)) ? payload.specialties : [];
+        const sheetBanners = (!Array.isArray(payload) && Array.isArray(payload.homeBanners)) ? payload.homeBanners : [];
 
         if (rawDoctors.length > 0) {
           doctors = rawDoctors.map(item => ({
@@ -1152,14 +1293,20 @@
           localStorage.setItem('app_med_doctors', JSON.stringify(doctors));
         }
 
+        const normalizedBanners = normalizeHomeBanners(sheetBanners);
+        if (normalizedBanners.length > 0) {
+          homeBanners = normalizedBanners;
+          saveHomeBannersLocal();
+        }
+
         mergeSpecialties(sheetSpecialties);
         populateSpecialties();
         statusEl.innerHTML = "🟢 Conectado con Google Sheets";
       } catch (err) {
-        console.warn("Error al cargar de Google Sheets, usando respaldo local:", err);
         populateSpecialties();
         statusEl.innerHTML = "🟠 Modo Desconectado (Guardado Local)";
       }
+      renderHeroCarousel();
       renderDoctors();
     }
 
@@ -1172,16 +1319,14 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             doctors: doctors,
-            specialties: customSpecialties
+            specialties: customSpecialties,
+            homeBanners: homeBanners
           })
         });
         const data = await res.json();
-        if (data && data.ok === false) {
-          throw new Error(data.error || "Error al guardar en Google Sheets");
-        }
+        if (data && data.ok === false) throw new Error(data.error || "Error al guardar");
         statusEl.innerHTML = "🟢 Conectado con Google Sheets";
       } catch (err) {
-        console.error("Error guardando en Google Sheets:", err);
         statusEl.innerHTML = "🔴 Error al guardar en la nube";
       }
     }
@@ -1189,6 +1334,7 @@
     function openAdminModal() {
       const entered = prompt("Ingrese la clave de autorización de administración:");
       if (entered === APP_PASSKEY) {
+        renderAdminHomeBanners();
         renderAdminDoctorsList();
         openModal('modal-admin');
       } else if (entered !== null) {
@@ -1199,17 +1345,14 @@
     function renderAdminDoctorsList() {
       const container = document.getElementById('admin-doctors-container');
       container.innerHTML = "";
-      if (doctors.length === 0) {
+      if (!doctors.length) {
         container.innerHTML = `<p style="text-align:center; color:#888; padding:10px;">No hay médicos registrados.</p>`;
         return;
       }
       doctors.forEach(doc => {
         container.innerHTML += `
           <div class="admin-doc-item">
-            <div>
-              <strong>${doc.name}</strong><br>
-              <span style="color:var(--text-muted);">${doc.specialty} • ${doc.clinic || 'Sin clínica'}</span>
-            </div>
+            <div><strong>${doc.name}</strong><br><span style="color:var(--text-muted);">${doc.specialty} • ${doc.clinic || 'Sin clínica'}</span></div>
             <div class="admin-doc-actions">
               <button type="button" class="btn btn-secondary btn-sm" style="flex:1" onclick="closeModal('modal-admin'); openHistoryModal('${doc.id}')">📋 Consultas</button>
               <button type="button" class="btn btn-primary btn-sm" style="flex:1" onclick="closeModal('modal-admin'); editDoctor('${doc.id}')">✏️ Editar</button>
@@ -1239,21 +1382,12 @@
           APP_PASSKEY = newKey;
           localStorage.setItem('app_med_passkey', APP_PASSKEY);
           alert("¡Clave de administración actualizada exitosamente!");
-        } else {
-          alert("La clave no es válida o es muy corta.");
-        }
-      } else if (current !== null) {
-        alert("Clave actual incorrecta.");
-      }
+        } else alert("La clave no es válida o es muy corta.");
+      } else if (current !== null) alert("Clave actual incorrecta.");
     }
 
     async function trackQuery(docId) {
-      doctors = doctors.map(d => {
-        if (d.id === docId) {
-          d.queryCount = (d.queryCount || 0) + 1;
-        }
-        return d;
-      });
+      doctors = doctors.map(d => (d.id === docId ? { ...d, queryCount: (d.queryCount || 0) + 1 } : d));
       saveData();
       await syncToGoogleSheets();
     }
@@ -1273,60 +1407,43 @@
 
     function openMetricsModal() {
       const container = document.getElementById('metrics-container');
-      container.innerHTML = "";
-      if (doctors.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color:#888;">No hay registros médicos en este momento.</p>`;
-      } else {
-        doctors.forEach(doc => {
-          container.innerHTML += `
-            <div class="metric-item">
-              <div>
-                <strong>${doc.name}</strong><br>
-                <span style="font-size:11px; color:var(--text-muted);">${doc.specialty} • ${doc.clinic || 'Sin clínica'}</span>
-              </div>
-              <div style="background:var(--primary); color:white; padding:4px 10px; border-radius:12px; font-weight:bold; font-size:13px;">
-                ${doc.queryCount || 0} consultas
-              </div>
-            </div>
-          `;
-        });
-      }
+      container.innerHTML = doctors.length ? doctors.map(doc => `
+        <div class="metric-item">
+          <div><strong>${doc.name}</strong><br><span style="font-size:11px; color:var(--text-muted);">${doc.specialty} • ${doc.clinic || 'Sin clínica'}</span></div>
+          <div style="background:var(--primary); color:white; padding:4px 10px; border-radius:12px; font-weight:bold; font-size:13px;">${doc.queryCount || 0} consultas</div>
+        </div>
+      `).join('') : `<p style="text-align:center; color:#888;">No hay registros médicos en este momento.</p>`;
       openModal('modal-metrics');
     }
 
     function sendMetricsEmail() {
       const totalQueries = doctors.reduce((acc, d) => acc + (d.queryCount || 0), 0);
-      let bodyText = `Informe de Métricas - TU MEDICO DIGITAL\n`;
-      bodyText += `Total de consultas registradas: ${totalQueries}\n\n`;
-      doctors.forEach(d => {
-        bodyText += `- ${d.name} (${d.specialty}): ${d.queryCount || 0} consultas\n`;
-      });
-      
+      let bodyText = `Informe de Métricas - TU MEDICO DIGITAL\nTotal de consultas registradas: ${totalQueries}\n\n`;
+      doctors.forEach(d => { bodyText += `- ${d.name} (${d.specialty}): ${d.queryCount || 0} consultas\n`; });
       window.location.href = `mailto:Optimotor.ve@gmail.com?subject=${encodeURIComponent('Informe de Métricas - TU MEDICO DIGITAL')}&body=${encodeURIComponent(bodyText)}`;
     }
 
     function renderDoctors() {
       clearAllCarouselTimers();
+      updateHomeSectionsVisibility();
+      if (!isSearchActive()) return;
+
       const container = document.getElementById('doctors-container');
       const search = document.getElementById('search-input').value.toLowerCase();
       const filterSp = document.getElementById('filter-specialty').value;
-      const nowMs = new Date().getTime();
+      const nowMs = Date.now();
 
       const filtered = doctors.filter(doc => {
         const expMs = doc.expirationDate ? new Date(doc.expirationDate).getTime() : Infinity;
         if (nowMs > expMs) return false;
-
-        const matchSearch = doc.name.toLowerCase().includes(search) || 
-                            (doc.clinic && doc.clinic.toLowerCase().includes(search)) ||
-                            doc.specialty.toLowerCase().includes(search);
+        const matchSearch = doc.name.toLowerCase().includes(search) || (doc.clinic && doc.clinic.toLowerCase().includes(search)) || doc.specialty.toLowerCase().includes(search);
         const matchSp = filterSp === "" || normalizeText(doc.specialty) === normalizeText(filterSp);
         return matchSearch && matchSp;
       });
 
       container.innerHTML = "";
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<p style="text-align:center; grid-column: 1/-1; color:#888; padding:30px;">No hay registros activos en este momento.</p>`;
+      if (!filtered.length) {
+        container.innerHTML = `<p style="text-align:center; grid-column: 1/-1; color:#888; padding:30px;">No hay registros activos con ese criterio.</p>`;
         return;
       }
 
@@ -1346,14 +1463,7 @@
         const linkClass = targetUrl ? "promo-carousel-link has-link" : "promo-carousel-link";
 
         const dotsHtml = hasMultipleBanners
-          ? `
-            <div class="carousel-dots" id="dots-${doc.id}" role="tablist" aria-label="Indicadores de imagen promocional">
-              ${banners.map((_, idx) => {
-                const isActive = idx === currentBannerIdx;
-                return `<button type="button" class="carousel-dot ${isActive ? 'active' : ''}" aria-label="Ir a imagen ${idx + 1}" aria-pressed="${isActive ? 'true' : 'false'}" onclick="goToBanner('${doc.id}', ${idx})"></button>`;
-              }).join('')}
-            </div>
-          `
+          ? `<div class="carousel-dots" id="dots-${doc.id}" role="tablist">${banners.map((_, idx) => `<button type="button" class="carousel-dot ${idx === currentBannerIdx ? 'active' : ''}" onclick="goToBanner('${doc.id}', ${idx})"></button>`).join('')}</div>`
           : '';
 
         const card = document.createElement('div');
@@ -1363,71 +1473,46 @@
             <div class="card-top-section">
               <img src="${photoUrl}" class="doc-avatar" alt="Foto ${doc.name}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';">
               <div class="card-header-info">
-                <div class="card-title" onclick="openProfileModal('${doc.id}')" title="Ver ficha completa">${doc.name}</div>
-                <div class="card-subtitle" onclick="openProfileModal('${doc.id}')" title="Ver ficha y servicios">${doc.specialty}</div>
+                <div class="card-title" onclick="openProfileModal('${doc.id}')">${doc.name}</div>
+                <div class="card-subtitle" onclick="openProfileModal('${doc.id}')">${doc.specialty}</div>
                 <div class="rating-stars">${starsText}</div>
               </div>
             </div>
-
             <div class="badge-container">
               ${doc.insurance ? `<span class="badge badge-insurance">Acepta Seguro</span>` : ''}
               ${doc.cashea ? `<span class="badge badge-cashea">${CASHEA_SVG} Cashea</span>` : ''}
             </div>
-
             <div class="card-info">
               <strong>🏥 Centro:</strong> ${doc.clinic || 'No especificada'}<br>
               <strong>🕒 Horario:</strong> ${doc.schedule || 'Consultar'}<br>
               <strong>📍 Ubicación:</strong> ${doc.address || 'No registrada'}<br>
               ${doc.notes ? `<strong>📝 Nota:</strong> ${doc.notes}` : ''}
             </div>
-
             <div class="promo-carousel-container">
               <div class="promo-carousel-box">
                 <a id="banner-link-${doc.id}" class="${linkClass}" ${hrefAttr} onclick="handleBannerClick(event, '${doc.id}')">
-                  <img src="${banners[currentBannerIdx]}" id="banner-${doc.id}" alt="Imagen Promocional" onerror="handleBannerError(this, '${doc.id}')">
+                  <img src="${banners[currentBannerIdx]}" id="banner-${doc.id}" alt="Imagen Promocional" onerror="handleBannerError(this)">
                 </a>
-                ${hasMultipleBanners ? `
-                  <button type="button" class="carousel-btn prev" onclick="prevBanner('${doc.id}')"><</button>
-                  <button type="button" class="carousel-btn next" onclick="nextBanner('${doc.id}')">></button>
-                  ${dotsHtml}
-                ` : ''}
+                ${hasMultipleBanners ? `<button type="button" class="carousel-btn prev" onclick="prevBanner('${doc.id}')"><</button><button type="button" class="carousel-btn next" onclick="nextBanner('${doc.id}')">></button>${dotsHtml}` : ''}
               </div>
             </div>
           </div>
-
           <div>
             <div class="card-buttons">
               <a href="https://wa.me/${doc.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(doc.name)},%20quisiera%20solicitar%20información%20sobre%20su%20consulta." target="_blank" class="btn btn-success btn-sm" onclick="trackQuery('${doc.id}')">WhatsApp</a>
               <a href="tel:${doc.phone}" class="btn btn-call btn-sm" onclick="trackQuery('${doc.id}')">Llamar</a>
               <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(doc.address || doc.clinic)}" target="_blank" class="btn btn-maps btn-sm" onclick="trackQuery('${doc.id}')">Mapa</a>
             </div>
-            
             <button type="button" class="btn btn-secondary btn-sm" style="width:100%" onclick="openReviewsModal('${doc.id}')">⭐ Ver / Dejar Opiniones</button>
           </div>
         `;
         container.appendChild(card);
-
-        if (hasMultipleBanners) {
-          startCarouselAutoplay(doc.id, banners);
-        }
+        if (hasMultipleBanners) startCarouselAutoplay(doc.id, banners);
       });
     }
 
-    function prevBanner(docId) {
-      const doc = doctors.find(d => d.id === docId);
-      const banners = getCardBanners(doc);
-      if (!banners || banners.length < 2) return;
-      updateCarouselSlide(docId, banners, -1);
-      startCarouselAutoplay(docId, banners);
-    }
-
-    function nextBanner(docId) {
-      const doc = doctors.find(d => d.id === docId);
-      const banners = getCardBanners(doc);
-      if (!banners || banners.length < 2) return;
-      updateCarouselSlide(docId, banners, 1);
-      startCarouselAutoplay(docId, banners);
-    }
+    function prevBanner(docId) { const doc = doctors.find(d => d.id === docId); const b = getCardBanners(doc); if (b.length >= 2) { updateCarouselSlide(docId, b, -1); startCarouselAutoplay(docId, b); } }
+    function nextBanner(docId) { const doc = doctors.find(d => d.id === docId); const b = getCardBanners(doc); if (b.length >= 2) { updateCarouselSlide(docId, b, 1); startCarouselAutoplay(docId, b); } }
 
     async function saveDoctor(e) {
       e.preventDefault();
@@ -1437,34 +1522,11 @@
 
       if (selectedSpecialty === OTHER_SPECIALTY_VALUE) {
         const customSp = document.getElementById('doc-custom-specialty').value.trim();
-        if (!customSp) {
-          alert("Por favor, escribe la especialidad ya que no aparece en la lista.");
-          document.getElementById('doc-custom-specialty').focus();
-          return;
-        }
-        const existingMatch = findExistingSpecialty(customSp);
-        if (existingMatch) {
-          finalSpecialty = existingMatch;
-        } else {
-          finalSpecialty = addCustomSpecialtyIfMissing(customSp);
-        }
+        if (!customSp) { alert("Por favor, escribe la especialidad."); document.getElementById('doc-custom-specialty').focus(); return; }
+        finalSpecialty = findExistingSpecialty(customSp) || addCustomSpecialtyIfMissing(customSp);
       }
 
-      const rawBanners = document.getElementById('doc-banners').value;
-      const bannersArr = rawBanners.split(',').map(b => b.trim()).filter(b => b.length > 0);
-
-      const rawBannerLinks = document.getElementById('doc-banner-links').value;
-      const bannerLinksArr = rawBannerLinks.split(',').map(l => sanitizeUrl(l));
-
-      const profilePhotosArr = parseCommaList(document.getElementById('doc-profile-photos').value);
-      const bioVal = document.getElementById('doc-bio').value.trim();
-      const servicesVal = document.getElementById('doc-services').value.trim();
-      const extraInfoVal = document.getElementById('doc-extra-info').value.trim();
-
-      const regDate = id ? (doctors.find(d => d.id === id)?.registrationDate || new Date().toISOString()) : new Date().toISOString();
-      const expDate = id ? (doctors.find(d => d.id === id)?.expirationDate || new Date(new Date().getTime() + (365 * 24 * 60 * 60 * 1000)).toISOString()) : new Date(new Date().getTime() + (365 * 24 * 60 * 60 * 1000)).toISOString();
-      const queryCount = id ? (doctors.find(d => d.id === id)?.queryCount || 0) : 0;
-
+      const existing = id ? doctors.find(d => d.id === id) : null;
       const newDoc = {
         id: id || Date.now().toString(),
         name: document.getElementById('doc-name').value,
@@ -1474,28 +1536,23 @@
         phone: document.getElementById('doc-phone').value,
         schedule: document.getElementById('doc-schedule').value,
         address: document.getElementById('doc-address').value,
-        banners: bannersArr,
-        bannerLinks: bannerLinksArr,
+        banners: document.getElementById('doc-banners').value.split(',').map(b => b.trim()).filter(Boolean),
+        bannerLinks: document.getElementById('doc-banner-links').value.split(',').map(l => sanitizeUrl(l)),
         insurance: document.getElementById('doc-insurance').checked,
         cashea: document.getElementById('doc-cashea').checked,
         notes: document.getElementById('doc-notes').value,
-        registrationDate: regDate,
-        expirationDate: expDate,
-        queryCount: queryCount,
-        reviews: id ? (doctors.find(d => d.id === id)?.reviews || []) : [],
-        history: id ? (doctors.find(d => d.id === id)?.history || []) : [],
-        profilePhotos: profilePhotosArr,
-        bio: bioVal,
-        services: servicesVal,
-        extraInfo: extraInfoVal
+        registrationDate: existing?.registrationDate || new Date().toISOString(),
+        expirationDate: existing?.expirationDate || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+        queryCount: existing?.queryCount || 0,
+        reviews: existing?.reviews || [],
+        history: existing?.history || [],
+        profilePhotos: parseCommaList(document.getElementById('doc-profile-photos').value),
+        bio: document.getElementById('doc-bio').value.trim(),
+        services: document.getElementById('doc-services').value.trim(),
+        extraInfo: document.getElementById('doc-extra-info').value.trim()
       };
 
-      if (id) {
-        doctors = doctors.map(d => d.id === id ? newDoc : d);
-      } else {
-        doctors.push(newDoc);
-      }
-
+      doctors = id ? doctors.map(d => d.id === id ? newDoc : d) : [...doctors, newDoc];
       saveData();
       populateSpecialties();
       closeModal('modal-doctor');
@@ -1506,7 +1563,6 @@
     function editDoctor(id) {
       const doc = doctors.find(d => d.id === id);
       if (!doc) return;
-
       populateSpecialties(doc.specialty);
       document.getElementById('doc-id').value = doc.id;
       document.getElementById('doc-name').value = doc.name;
@@ -1526,7 +1582,6 @@
       document.getElementById('doc-insurance').checked = doc.insurance;
       document.getElementById('doc-cashea').checked = doc.cashea;
       document.getElementById('doc-notes').value = doc.notes || '';
-
       document.getElementById('modal-doc-title').innerText = "Editar Registro Médico";
       openModal('modal-doctor');
     }
@@ -1536,18 +1591,10 @@
       if (!doc) return;
       document.getElementById('review-doc-id').value = docId;
       document.getElementById('reviews-doctor-name').innerText = doc.name;
-      
       const container = document.getElementById('comments-container');
-      container.innerHTML = doc.reviews && doc.reviews.length ? '' : '<p>Sin opiniones registradas.</p>';
-
-      (doc.reviews || []).forEach(r => {
-        container.innerHTML += `
-          <div class="comment-item">
-            <div>${'⭐'.repeat(r.rating)}</div>
-            <div>${r.text}</div>
-          </div>
-        `;
-      });
+      container.innerHTML = (doc.reviews && doc.reviews.length)
+        ? doc.reviews.map(r => `<div class="comment-item"><div>${'⭐'.repeat(r.rating)}</div><div>${r.text}</div></div>`).join('')
+        : '<p>Sin opiniones registradas.</p>';
       openModal('modal-reviews');
     }
 
@@ -1556,26 +1603,12 @@
       const docId = document.getElementById('review-doc-id').value;
       const rating = parseInt(document.getElementById('review-rating').value);
       const text = document.getElementById('review-text').value;
-
-      doctors = doctors.map(d => {
-        if (d.id === docId) {
-          if (!d.reviews) d.reviews = [];
-          d.reviews.push({ rating, text, date: new Date().toISOString() });
-        }
-        return d;
-      });
-
-      saveData();
-      closeModal('modal-reviews');
-      document.getElementById('form-review').reset();
-      renderDoctors();
-      await syncToGoogleSheets();
+      doctors = doctors.map(d => d.id === docId ? { ...d, reviews: [...(d.reviews || []), { rating, text, date: new Date().toISOString() }] } : d);
+      saveData(); closeModal('modal-reviews'); document.getElementById('form-review').reset(); renderDoctors(); await syncToGoogleSheets();
     }
 
     function getAverageRating(reviews) {
-      if (!reviews || reviews.length === 0) return 0;
-      const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
-      return (sum / reviews.length).toFixed(1);
+      return (!reviews || !reviews.length) ? 0 : (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1);
     }
 
     function openHistoryModal(docId) {
@@ -1583,18 +1616,10 @@
       if (!doc) return;
       document.getElementById('history-doc-id').value = docId;
       document.getElementById('history-doctor-name').innerText = doc.name;
-      
       const container = document.getElementById('history-container');
-      container.innerHTML = doc.history && doc.history.length ? '' : '<p>Sin consultas registradas.</p>';
-
-      (doc.history || []).forEach(h => {
-        container.innerHTML += `
-          <div class="history-item">
-            <strong>📅 ${h.date} - Paciente: ${h.patient}</strong>
-            <div>${h.notes}</div>
-          </div>
-        `;
-      });
+      container.innerHTML = (doc.history && doc.history.length)
+        ? doc.history.map(h => `<div class="history-item"><strong>📅 ${h.date} - Paciente: ${h.patient}</strong><div>${h.notes}</div></div>`).join('')
+        : '<p>Sin consultas registradas.</p>';
       openModal('modal-history');
     }
 
@@ -1604,41 +1629,22 @@
       const date = document.getElementById('history-date').value;
       const patient = document.getElementById('history-patient').value;
       const notes = document.getElementById('history-notes').value;
-
-      doctors = doctors.map(d => {
-        if (d.id === docId) {
-          if (!d.history) d.history = [];
-          d.history.push({ date, patient, notes });
-        }
-        return d;
-      });
-
-      saveData();
-      closeModal('modal-history');
-      document.getElementById('form-history').reset();
-      await syncToGoogleSheets();
+      doctors = doctors.map(d => d.id === docId ? { ...d, history: [...(d.history || []), { date, patient, notes }] } : d);
+      saveData(); closeModal('modal-history'); document.getElementById('form-history').reset(); await syncToGoogleSheets();
     }
 
     function openShareModal() {
       const qrContainer = document.getElementById('qrcode-container');
       qrContainer.innerHTML = "";
-      new QRCode(qrContainer, {
-        text: window.location.href,
-        width: 180,
-        height: 180
-      });
+      new QRCode(qrContainer, { text: window.location.href, width: 180, height: 180 });
       openModal('modal-share');
     }
 
-    function copyAppURL() {
-      navigator.clipboard.writeText(window.location.href);
-      alert("¡Enlace copiado al portapapeles!");
-    }
-
+    function copyAppURL() { navigator.clipboard.writeText(window.location.href); alert("¡Enlace copiado al portapapeles!"); }
     function openModal(id) { document.getElementById(id).classList.add('active'); }
-    function closeModal(id) { 
+    function closeModal(id) {
       document.getElementById(id).classList.remove('active');
-      if(id === 'modal-doctor') {
+      if (id === 'modal-doctor') {
         document.getElementById('doc-id').value = '';
         document.getElementById('modal-doc-title').innerText = "Nuevo Registro Médico";
         document.getElementById('form-doctor').reset();
@@ -1649,27 +1655,32 @@
     function saveData() {
       localStorage.setItem('app_med_doctors', JSON.stringify(doctors));
       localStorage.setItem('app_med_custom_specialties', JSON.stringify(customSpecialties));
+      saveHomeBannersLocal();
     }
 
     function exportData() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ doctors, customSpecialties }, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `tu_medico_digital_${new Date().toISOString().slice(0,10)}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ doctors, customSpecialties, homeBanners }, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr; a.download = `tu_medico_digital_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
     }
 
     function exportMetricsJSON() {
       const metrics = doctors.map(d => ({ name: d.name, specialty: d.specialty, clinic: d.clinic, consultas: d.queryCount || 0 }));
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(metrics, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `metricas_consultas_${new Date().toISOString().slice(0,10)}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
+      const a = document.createElement('a');
+      a.href = dataStr; a.download = `metricas_consultas_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    function init() {
+      setTimeout(fadeOutSplashScreen, SPLASH_VISIBLE_MS);
+      registerGlobalVisit();
+      populateSpecialties();
+      toggleCustomSpecialtyInput();
+      renderHeroCarousel();
+      updateHomeSectionsVisibility();
+      fetchFromGoogleSheets();
     }
 
     init();
