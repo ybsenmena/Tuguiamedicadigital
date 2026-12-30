@@ -384,6 +384,9 @@
       background: var(--cashea-yellow); color: #000000; font-weight: 800;
       border: 1px solid #eab308; padding: 3px 8px; border-radius: 6px;
     }
+    .badge-nuevo { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-fundador { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-verificado { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
     .cashea-svg-icon { width: 14px; height: 14px; display: inline-block; vertical-align: middle; }
 
     .card-info { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5; }
@@ -408,6 +411,9 @@
     }
     .form-row { display: flex; gap: 10px; }
     .form-row .form-group { flex: 1; }
+    .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .checkbox-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; background: #f8fafc; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
+    .checkbox-item input[type="checkbox"] { width: auto; }
 
     .custom-specialty-box {
       display: none; margin-top: 8px; padding: 10px;
@@ -655,13 +661,12 @@
           <input type="text" id="doc-profile-photos" placeholder="https://foto1.jpg, https://foto2.jpg">
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label><input type="checkbox" id="doc-insurance"> Acepta Seguros</label>
-          </div>
-          <div class="form-group">
-            <label><input type="checkbox" id="doc-cashea"> Pago en Cuotas (Cashea)</label>
-          </div>
+        <div class="checkbox-grid">
+          <label class="checkbox-item"><input type="checkbox" id="doc-insurance"> Acepta Seguros</label>
+          <label class="checkbox-item"><input type="checkbox" id="doc-cashea"> Pago en Cuotas (Cashea)</label>
+          <label class="checkbox-item"><input type="checkbox" id="doc-new"> 🆕 Nuevo en el registro</label>
+          <label class="checkbox-item"><input type="checkbox" id="doc-founder"> 🏅 Miembro fundador</label>
+          <label class="checkbox-item"><input type="checkbox" id="doc-verified"> ✅ Perfil verificado</label>
         </div>
         <div class="form-group">
           <label>Notas adicionales</label>
@@ -796,6 +801,40 @@
         <path d="M250 50C180 50 110 120 110 250C110 380 180 450 250 450C320 450 380 390 380 320H280C280 340 265 350 250 350C195 350 190 290 190 250C190 210 195 150 250 150C265 150 280 160 280 180H380C380 110 320 50 250 50Z" fill="black"/>
       </svg>
     `;
+
+    const NEW_SVG = `
+      <svg class="cashea-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2l2.1 4.6L19 7.3l-3.5 3.4.8 4.9L12 13.3l-4.3 2.3.8-4.9L5 7.3l4.9-.7L12 2zm7 14l.8 1.8 1.8.8-1.8.8L19 21l-.8-1.6-1.8-.8 1.8-.8L19 16z"/>
+      </svg>
+    `;
+
+    const FOUNDER_SVG = `
+      <svg class="cashea-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2a6 6 0 0 0-6 6c0 2.1 1.1 4 2.7 5L7 21l5-2.5L17 21l-1.7-8A6 6 0 0 0 18 8a6 6 0 0 0-6-6zm0 9.5A3.5 3.5 0 1 1 15.5 8 3.5 3.5 0 0 1 12 11.5z"/>
+      </svg>
+    `;
+
+    const VERIFIED_SVG = `
+      <svg class="cashea-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1.5l2.7 2.1 3.4-.3 1 3.3 3 1.6-1.3 3.2 1.3 3.2-3 1.6-1 3.3-3.4-.3L12 22.5l-2.7-2.1-3.4.3-1-3.3-3-1.6 1.3-3.2-1.3-3.2 3-1.6 1-3.3 3.4.3L12 1.5zm-1.1 12.9l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/>
+      </svg>
+    `;
+
+    function parseBoolFlag(val) {
+      return val === true || String(val || "").toLowerCase() === "true";
+    }
+
+    function renderDoctorBadgesHtml(doc) {
+      return `
+        <div class="badge-container">
+          ${doc.insurance ? `<span class="badge badge-insurance">Acepta Seguro</span>` : ''}
+          ${doc.cashea ? `<span class="badge badge-cashea">${CASHEA_SVG} Cashea</span>` : ''}
+          ${doc.isNew ? `<span class="badge badge-nuevo">${NEW_SVG} Nuevo</span>` : ''}
+          ${doc.isFounder ? `<span class="badge badge-fundador">${FOUNDER_SVG} Fundador</span>` : ''}
+          ${doc.isVerified ? `<span class="badge badge-verificado">${VERIFIED_SVG} Verificado</span>` : ''}
+        </div>
+      `;
+    }
 
     let doctors = JSON.parse(localStorage.getItem('app_med_doctors')) || [];
     let customSpecialties = JSON.parse(localStorage.getItem('app_med_custom_specialties')) || [];
@@ -1040,10 +1079,7 @@
             <div class="rating-stars">${starsText}</div>
           </div>
         </div>
-        <div class="badge-container" style="margin-bottom:12px;">
-          ${doc.insurance ? `<span class="badge badge-insurance">Acepta Seguro</span>` : ''}
-          ${doc.cashea ? `<span class="badge badge-cashea">${CASHEA_SVG} Cashea</span>` : ''}
-        </div>
+        ${renderDoctorBadgesHtml(doc)}
         <div class="profile-section">
           <h4>📍 Atención y Ubicación</h4>
           <p><strong>Centro:</strong> ${doc.clinic || 'No especificada'}\n<strong>Horario:</strong> ${doc.schedule || 'Consultar'}\n<strong>Dirección:</strong> ${doc.address || 'No registrada'}${doc.notes ? `\n<strong>Nota:</strong> ${doc.notes}` : ''}</p>
@@ -1299,8 +1335,11 @@
             photo: item.photo || "",
             banners: parseCommaList(item.banners),
             bannerLinks: parseCommaList(item.bannerLinks).map(l => sanitizeUrl(l)),
-            insurance: item.insurance === true || item.insurance === "TRUE" || item.insurance === "true",
-            cashea: item.cashea === true || item.cashea === "TRUE" || item.cashea === "true",
+            insurance: parseBoolFlag(item.insurance),
+            cashea: parseBoolFlag(item.cashea),
+            isNew: parseBoolFlag(item.isNew),
+            isFounder: parseBoolFlag(item.isFounder),
+            isVerified: parseBoolFlag(item.isVerified),
             notes: item.notes || "",
             expirationDate: item.expirationDate || "",
             queryCount: parseInt(item.queryCount || item.consultas || 0),
@@ -1499,10 +1538,7 @@
                 <div class="rating-stars">${starsText}</div>
               </div>
             </div>
-            <div class="badge-container">
-              ${doc.insurance ? `<span class="badge badge-insurance">Acepta Seguro</span>` : ''}
-              ${doc.cashea ? `<span class="badge badge-cashea">${CASHEA_SVG} Cashea</span>` : ''}
-            </div>
+            ${renderDoctorBadgesHtml(doc)}
             <div class="card-info">
               <strong>🏥 Centro:</strong> ${doc.clinic || 'No especificada'}<br>
               <strong>🕒 Horario:</strong> ${doc.schedule || 'Consultar'}<br>
@@ -1561,6 +1597,9 @@
         bannerLinks: document.getElementById('doc-banner-links').value.split(',').map(l => sanitizeUrl(l)),
         insurance: document.getElementById('doc-insurance').checked,
         cashea: document.getElementById('doc-cashea').checked,
+        isNew: document.getElementById('doc-new').checked,
+        isFounder: document.getElementById('doc-founder').checked,
+        isVerified: document.getElementById('doc-verified').checked,
         notes: document.getElementById('doc-notes').value,
         registrationDate: existing?.registrationDate || new Date().toISOString(),
         expirationDate: existing?.expirationDate || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
@@ -1600,8 +1639,11 @@
       document.getElementById('doc-services').value = doc.services || '';
       document.getElementById('doc-extra-info').value = doc.extraInfo || '';
       document.getElementById('doc-profile-photos').value = parseCommaList(doc.profilePhotos).join(', ');
-      document.getElementById('doc-insurance').checked = doc.insurance;
-      document.getElementById('doc-cashea').checked = doc.cashea;
+      document.getElementById('doc-insurance').checked = Boolean(doc.insurance);
+      document.getElementById('doc-cashea').checked = Boolean(doc.cashea);
+      document.getElementById('doc-new').checked = Boolean(doc.isNew);
+      document.getElementById('doc-founder').checked = Boolean(doc.isFounder);
+      document.getElementById('doc-verified').checked = Boolean(doc.isVerified);
       document.getElementById('doc-notes').value = doc.notes || '';
       document.getElementById('modal-doc-title').innerText = "Editar Registro Médico";
       openModal('modal-doctor');
